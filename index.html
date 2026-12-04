@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nükleer Fizik Laboratuvarı · 3B model ve envanter</title>
+<style>
+  :root {
+    --zemin: #f5f4f0; --panel: #ffffff; --yazi: #1d2228; --soluk: #66707a;
+    --cizgi: #e2e0da; --vurgu: #1f5fa8;
+    --F: #3f8a3a; --G: #b88a00; --Y: #c2622d; --T: #b23a32;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, sans-serif; color: var(--yazi); background: var(--zemin); }
+  #uygulama { display: grid; grid-template-columns: 1fr 380px; height: 100%; }
+  #sahne { position: relative; overflow: hidden; }
+  #sahne canvas { display: block; }
+  #ust {
+    position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; pointer-events: none;
+  }
+  #ust > * { pointer-events: auto; }
+  .baslik { background: rgba(255,255,255,.92); border: 1px solid var(--cizgi); border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+  .baslik small { display: block; font-weight: 400; color: var(--soluk); font-size: 12px; }
+  button {
+    font: inherit; font-size: 13px; border: 1px solid var(--cizgi); background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; min-height: 36px;
+  }
+  button[aria-pressed="true"] { background: var(--vurgu); color: #fff; border-color: var(--vurgu); }
+  #uyari {
+    position: absolute; left: 12px; bottom: 12px; max-width: 520px; background: rgba(255,248,225,.95); border: 1px solid #ecd9a0; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; line-height: 1.45;
+  }
+  .etiket {
+    font-size: 11px; font-weight: 700; background: rgba(29,34,40,.82); color: #fff; padding: 2px 6px; border-radius: 4px; cursor: pointer; white-space: nowrap;
+  }
+  .etiket.secili { background: var(--vurgu); }
+  aside { border-left: 1px solid var(--cizgi); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  #ara { margin: 12px; padding: 9px 11px; border: 1px solid var(--cizgi); border-radius: 8px; font: inherit; }
+  #ayrinti { border-bottom: 1px solid var(--cizgi); padding: 0 14px 14px; max-height: 55%; overflow: auto; }
+  #ayrinti:empty { display: none; }
+  #ayrinti h2 { font-size: 17px; margin: 6px 0 4px; }
+  #ayrinti dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; font-size: 13px; margin: 10px 0; }
+  #ayrinti dt { color: var(--soluk); }
+  #ayrinti dd { margin: 0; }
+  .rozet { display: inline-block; font-size: 11.5px; font-weight: 600; color: #fff; border-radius: 4px; padding: 2px 7px; }
+  .fotolar { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fotolar a img { width: 82px; height: 82px; object-fit: cover; border-radius: 6px; border: 1px solid var(--cizgi); }
+  #liste { overflow: auto; flex: 1; padding: 0 6px 16px; }
+  #liste h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soluk); margin: 14px 8px 4px; }
+  .satir { display: flex; gap: 8px; align-items: baseline; padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
+  .satir:hover { background: #f1f0ec; }
+  .satir.secili { background: #e6eef8; }
+  .satir .no { font-weight: 700; color: var(--soluk); width: 32px; flex: none; }
+  .satir .nokta { width: 8px; height: 8px; border-radius: 50%; flex: none; align-self: center; }
+  .lejant { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; padding: 0 14px 6px; color: var(--soluk); }
+  .lejant span { display: inline-flex; align-items: center; gap: 4px; }
+  @media (max-width: 860px) {
+    #uygulama { grid-template-columns: 1fr; grid-template-rows: 55% 45%; }
+    aside { border-left: 0; border-top: 1px solid var(--cizgi); }
+    #uyari { display: none; }
+  }
+</style>
+<script src="veri.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="uygulama">
+  <div id="sahne">
+    <div id="ust">
+      <div class="baslik">Nükleer Fizik Laboratuvarı<small>3B yerleşim ve envanter · taslak, 4 Aralık 2026</small></div>
+      <button id="bPersp" aria-pressed="true">Perspektif</button>
+      <button id="bUst" aria-pressed="false">Üstten plan</button>
+      <button id="bEtiket" aria-pressed="true">Numaralar</button>
+      <button id="bSifirla">Görünümü sıfırla</button>
+    </div>
+    <div id="uyari"><b>Temsili model.</b> Oda ölçüleri ve cihaz yerleri fotoğraflardan tahmin edildi; şerit metreyle ölçülünce düzeltilecek. Cihazlar basit kutu ve silindirlerle gösterildi. Bir cihaza ya da listedeki bir satıra tıklayınca ayrıntısı ve fotoğrafları açılır.</div>
+  </div>
+  <aside>
+    <input id="ara" type="search" placeholder="Ara: model, marka, konum…" aria-label="Envanterde ara">
+    <div class="lejant" id="lejant"></div>
+    <div id="ayrinti"></div>
+    <div id="liste"></div>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+
+const V = window.ENVANTER;
+const L = V.oda.uzunluk_m, W = V.oda.genislik_m, H = V.oda.yukseklik_m;
+const DOG = {
+  F: ["Model okundu", "var(--F)"], G: ["Model okunamadı", "var(--G)"],
+  Y: ["Yalnızca yayında", "var(--Y)"], T: ["Türü tahmin", "var(--T)"]
+};
+// Sahnede kendi şekli olmayan kalemler hangi kalemin içinde/üstünde gösterilir
+const ICINDE = {
+  E02: "E01", E03: "E01", E04: "E01", E05: "E01", E06: "E01", E08: "E07",
+  D01: "D03", D05: "D07", D06: "D07", L01: "M04", L02: "M04", B03: "M04",
+  L03: "M01", L04: "M01", L05: "M01", K01: "M01", Y05: "M01", B01: "M02",
+  B02: "M05", Y04: "M03", M10: "M04", K03: "M03"
+};
+
+// ---------- Sahne ----------
+const kap = document.getElementById("sahne");
+const sahne = new THREE.Scene();
+sahne.background = new THREE.Color("#eceae4");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+kap.appendChild(renderer.domElement);
+const etiketR = new CSS2DRenderer();
+etiketR.domElement.style.position = "absolute";
+etiketR.domElement.style.top = "0";
+etiketR.domElement.style.pointerEvents = "none";
+kap.appendChild(etiketR.domElement);
+
+const merkez = new THREE.Vector3(L / 2, 0.8, W / 2);
+const kPersp = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const kUst = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+let kamera = kPersp;
+const kontrol = new OrbitControls(kPersp, renderer.domElement);
+kontrol.target.copy(merkez);
+kontrol.maxPolarAngle = Math.PI / 2.05;
+function perspBaslangic() {
+  kPersp.position.set(-3.2, 7.2, W + 6.5);
+  kontrol.target.copy(merkez);
+  kontrol.update();
+}
+perspBaslangic();
+
+sahne.add(new THREE.HemisphereLight("#ffffff", "#b9b4a8", 1.6));
+const gunes = new THREE.DirectionalLight("#ffffff", 1.4);
+gunes.position.set(L + 4, 9, W / 2 - 2);
+gunes.castShadow = true;
+gunes.shadow.mapSize.set(2048, 2048);
+Object.assign(gunes.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+gunes.target.position.copy(merkez);
+sahne.add(gunes, gunes.target);
+
+const mat = (renk, ek = {}) => new THREE.MeshStandardMaterial({ color: renk, roughness: 0.8, ...ek });
+
+// Zemin (terrazzo)
+const zemin = new THREE.Mesh(new THREE.PlaneGeometry(L, W), mat("#8d9196", { roughness: 0.6 }));
+zemin.rotation.x = -Math.PI / 2;
+zemin.position.set(L / 2, 0, W / 2);
+zemin.receiveShadow = true;
+sahne.add(zemin);
+const izgara = new THREE.GridHelper(Math.max(L, W), Math.max(L, W), "#7d8186", "#868a8f");
+izgara.position.set(L / 2, 0.002, W / 2);
+izgara.scale.set(L / Math.max(L, W), 1, W / Math.max(L, W));
+sahne.add(izgara);
+
+// Duvarlar: yüzleri içe bakan düzlemler; dışarıdan bakınca öndeki duvar görünmez
+function duvar(gen, yuk, konum, donus) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(gen, yuk), mat("#f4f4f1", { side: THREE.FrontSide }));
+  m.position.copy(konum); m.rotation.y = donus; m.receiveShadow = true;
+  sahne.add(m); return m;
+}
+duvar(L, H, new THREE.Vector3(L / 2, H / 2, 0), 0);              // sol duvar (z=0)
+duvar(L, H, new THREE.Vector3(L / 2, H / 2, W), Math.PI);        // sağ duvar (z=W)
+duvar(W, H, new THREE.Vector3(0, H / 2, W / 2), Math.PI / 2);    // giriş duvarı (x=0)
+duvar(W, H, new THREE.Vector3(L, H / 2, W / 2), -Math.PI / 2);   // pencere duvarı (x=L)
+// Süpürgelik çizgisi
+const kenarCizgi = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(L, 0.01, W)),
+  new THREE.LineBasicMaterial({ color: "#5d6166" })
+);
+kenarCizgi.position.set(L / 2, 0.005, W / 2);
+sahne.add(kenarCizgi);
+
+function duvarYuzu(renk, gen, yuk, x, y, z, donus, ek = {}) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(gen, yuk), mat(renk, ek));
+  m.position.set(x, y, z); m.rotation.y = donus; sahne.add(m); return m;
+}
+// Pencereler (x = L)
+duvarYuzu("#bcd6ea", 1.5, 1.35, L - 0.01, 1.75, 1.25, -Math.PI / 2, { emissive: "#5e7f99", emissiveIntensity: 0.25 });
+duvarYuzu("#bcd6ea", 2.3, 1.35, L - 0.01, 1.75, 3.75, -Math.PI / 2, { emissive: "#5e7f99", emissiveIntensity: 0.25 });
+// Giriş kapısı (x = 0) ve yan oda kapısı (z = W)
+duvarYuzu("#e7dcb8", 1.0, 2.1, 0.01, 1.05, 3.9, Math.PI / 2);
+duvarYuzu("#ffffff", 0.9, 2.05, 3.85, 1.03, W - 0.01, Math.PI, { color: "#fbfbfa" });
+// Duvar süsleri (sağ duvar)
+duvarYuzu("#c9a76a", 1.7, 1.15, 9.3, 1.9, W - 0.012, Math.PI);   // Rho Ophiuchi afişi
+duvarYuzu("#d9d9d9", 0.55, 0.75, 8.1, 1.9, W - 0.012, Math.PI);  // Atatürk portresi
+duvarYuzu("#b98c5a", 0.75, 0.55, 6.55, 1.7, W - 0.012, Math.PI); // mantar pano
+duvarYuzu("#b98c5a", 0.75, 0.55, 5.4, 1.7, W - 0.012, Math.PI);  // mantar pano
+duvarYuzu("#f2d200", 0.22, 0.3, 7.65, 1.75, W - 0.013, Math.PI); // radyasyon levhası
+
+// Oda ölçü yazıları
+function yazi(metin, x, y, z) {
+  const d = document.createElement("div");
+  d.style.cssText = "font-size:11px;color:#4b5158;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:3px";
+  d.textContent = metin;
+  const o = new CSS2DObject(d); o.position.set(x, y, z); sahne.add(o); return o;
+}
+yazi(`≈ ${L} m (tahmini)`, L / 2, 0.02, -0.35);
+yazi(`≈ ${W} m`, -0.35, 0.02, W / 2);
+yazi("Giriş kapısı", 0.05, 2.3, 3.9);
+yazi("Pencereler", L, 2.6, 2.6);
+yazi("Yan oda", 3.85, 2.3, W);
+
+// ---------- Cihaz şekilleri ----------
+const secilebilir = [];      // raycast hedefleri
+const kalemNesne = {};       // no -> Group
+function golge(o) { o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
+
+function sekil(s) {
+  const g = new THREE.Group();
+  const y0 = s.y ?? 0;
+  if (s.tip === "kutu") {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d), mat(s.renk));
+    m.position.y = y0 + s.h / 2; g.add(m);
+  } else if (s.tip === "dewar" || s.tip === "silindir") {
+    const govde = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, s.h, 32), mat(s.renk, { roughness: 0.5 }));
+    govde.position.y = y0 + s.h / 2; g.add(govde);
+    if (s.tip === "dewar") {
+      const kubbe = new THREE.Mesh(new THREE.SphereGeometry(s.r, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(s.renk, { roughness: 0.5 }));
+      kubbe.scale.y = 0.35; kubbe.position.y = y0 + s.h; g.add(kubbe);
+      const boyun = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 16), mat("#b9b5a5"));
+      boyun.position.y = y0 + s.h + s.r * 0.35 + 0.04; g.add(boyun);
+      const serit = new THREE.Mesh(new THREE.CylinderGeometry(s.r + 0.004, s.r + 0.004, 0.07, 32, 1, true), mat("#5a4636"));
+      serit.position.y = y0 + s.h * 0.78; g.add(serit);
+    }
+  } else if (s.tip === "raf") {
+    const boru = mat("#f7f7f7");
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.03, s.h, 0.03), boru);
+      p.position.set(dx * (s.w / 2 - 0.015), s.h / 2, dz * (s.d / 2 - 0.015)); g.add(p);
+    }
+    for (const yy of [0.15, 0.62, 1.07, s.h]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.025, s.d), boru);
+      r.position.y = yy; g.add(r);
+    }
+  } else if (s.tip === "zirh") {
+    const bacak = mat("#d9dcd8");
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.08), bacak);
+      p.position.set(dx * (s.w / 2 - 0.1), 0.3, dz * (s.d / 2 - 0.1)); g.add(p);
+    }
+    const govde = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h - 0.7, s.d), mat(s.renk));
+    govde.position.y = 0.6 + (s.h - 0.7) / 2; g.add(govde);
+    const ray = new THREE.Mesh(new THREE.BoxGeometry(s.w + 0.15, 0.04, s.d * 0.9), mat("#a8acae", { metalness: 0.5, roughness: 0.4 }));
+    ray.position.y = s.h - 0.08; g.add(ray);
+    const kapak = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.55, 0.14, s.d * 0.8), mat("#d4d6d3"));
+    kapak.position.set(-s.w * 0.18, s.h + 0.02, 0); g.add(kapak);
+    const bakir = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.36, 0.02, s.d * 0.6), mat("#b06d3b", { metalness: 0.4, roughness: 0.5 }));
+    bakir.position.set(s.w * 0.26, s.h - 0.05, 0); g.add(bakir);
+  } else if (s.tip === "kale") {
+    const tugla = mat(s.renk, { roughness: 0.55, metalness: 0.2 });
+    const tw = s.w / 3, td = s.d / 2;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(tw - 0.006, s.h / 2 - 0.006, td - 0.006), tugla);
+      b.position.set(-s.w / 2 + tw * (i + 0.5), y0 + s.h / 4 + k * s.h / 2, -s.d / 2 + td * (j + 0.5)); g.add(b);
+    }
+    const nai = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.4, 20), mat("#6b5a46"));
+    nai.rotation.z = Math.PI / 2; nai.position.set(-s.w / 2 - 0.2, y0 + s.h / 2, -0.05); g.add(nai);
+  } else if (s.tip === "tezgah" || s.tip === "masa") {
+    const ust = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.04, s.d), mat(s.renk));
+    ust.position.y = s.h - 0.02; g.add(ust);
+    if (s.tip === "tezgah") {
+      const dolap = new THREE.Mesh(new THREE.BoxGeometry(s.w - 0.1, s.h - 0.25, s.d - 0.12), mat("#e3e4e6"));
+      dolap.position.set(0, (s.h - 0.25) / 2 + 0.15, -0.04); g.add(dolap);
+      if (s.evye_x != null) {
+        const ev = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.012, 0.38), mat("#9ea3a8", { metalness: 0.6, roughness: 0.3 }));
+        ev.position.set(s.evye_x - s.x, s.h + 0.001, 0); g.add(ev);
+      }
+      if (s.w > 3) {
+        const raf = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.025, 0.2), mat("#f0f0ee"));
+        raf.position.set(0, s.h + 0.45, -s.d / 2 + 0.1); g.add(raf);
+        const pano = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.55, 0.02), mat("#8f9aab"));
+        pano.position.set(0, s.h + 0.3, -s.d / 2 + 0.01); g.add(pano);
+      }
+    } else {
+      const bacak = mat("#7b7f84");
+      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.04, s.h - 0.04, 0.04), bacak);
+        p.position.set(dx * (s.w / 2 - 0.04), (s.h - 0.04) / 2, dz * (s.d / 2 - 0.04)); g.add(p);
+      }
+    }
+  }
+  return golge(g);
+}
+
+const etiketler = {};
+for (const k of V.kalemler) {
+  if (!k.sahne) continue;
+  const s = k.sahne;
+  const g = sekil(s);
+  g.position.set(s.x, 0, s.z);
+  g.userData.no = k.no;
+  g.traverse(c => { if (c.isMesh) { c.userData.no = k.no; secilebilir.push(c); } });
+  sahne.add(g);
+  kalemNesne[k.no] = g;
+  const kutu = new THREE.Box3().setFromObject(g);
+  const d = document.createElement("div");
+  d.className = "etiket"; d.textContent = k.no;
+  d.style.pointerEvents = "auto";
+  d.addEventListener("click", e => { e.stopPropagation(); sec(k.no); });
+  const o = new CSS2DObject(d);
+  o.position.set(s.x, kutu.max.y + 0.12, s.z);
+  sahne.add(o);
+  etiketler[k.no] = d;
+}
+
+// ---------- Seçim ----------
+const vurguMat = new THREE.MeshStandardMaterial({ color: "#1f5fa8", emissive: "#1f5fa8", emissiveIntensity: 0.35, transparent: true, opacity: 0.25, depthWrite: false });
+let vurgu = null, seciliNo = null;
+function sec(no, kameraGit = true) {
+  seciliNo = no;
+  const hedefNo = kalemNesne[no] ? no : ICINDE[no];
+  if (vurgu) { sahne.remove(vurgu); vurgu = null; }
+  Object.values(etiketler).forEach(e => e.classList.remove("secili"));
+  if (hedefNo && kalemNesne[hedefNo]) {
+    const kutu = new THREE.Box3().setFromObject(kalemNesne[hedefNo]);
+    const boy = kutu.getSize(new THREE.Vector3()).addScalar(0.06);
+    vurgu = new THREE.Mesh(new THREE.BoxGeometry(boy.x, boy.y, boy.z), vurguMat);
+    vurgu.position.copy(kutu.getCenter(new THREE.Vector3()));
+    sahne.add(vurgu);
+    etiketler[hedefNo]?.classList.add("secili");
+    if (kameraGit && kamera === kPersp) {
+      const c = kutu.getCenter(new THREE.Vector3());
+      const fark = kPersp.position.clone().sub(kontrol.target);
+      fark.setLength(Math.max(3.2, boy.length() * 2.6));
+      kontrol.target.copy(c);
+      kPersp.position.copy(c.clone().add(fark));
+      kontrol.update();
+    }
+  }
+  ayrintiGoster(no, hedefNo !== no ? hedefNo : null);
+  document.querySelectorAll(".satir").forEach(s => s.classList.toggle("secili", s.dataset.no === no));
+  document.querySelector(`.satir[data-no="${no}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+const ray = new THREE.Raycaster(), fare = new THREE.Vector2();
+let basla = null;
+renderer.domElement.addEventListener("pointerdown", e => { basla = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!basla || Math.hypot(e.clientX - basla[0], e.clientY - basla[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  fare.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(fare, kamera);
+  const vur = ray.intersectObjects(secilebilir, false)[0];
+  if (vur) sec(vur.object.userData.no, false);
+});
+
+// ---------- Panel ----------
+const kac = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function rozet(kod) { const [ad, renk] = DOG[kod] || ["?", "#888"]; return `<span class="rozet" style="background:${renk}">${ad}</span>`; }
+function ayrintiGoster(no, ustNo) {
+  const k = V.kalemler.find(x => x.no === no);
+  if (!k) return;
+  const yol = window.FOTO_YOLU || "../fotograflar/";
+  const fotolar = String(k.foto || "").split(/,\s*/).filter(Boolean)
+    .map(f => `<a href="${yol}${f}.jpg" target="_blank" rel="noopener"><img src="${yol}${f}.jpg" alt="${kac(f)}" loading="lazy"></a>`).join("");
+  const ust = ustNo ? V.kalemler.find(x => x.no === ustNo) : null;
+  const satir = (a, b) => b !== "" && b != null ? `<dt>${a}</dt><dd>${kac(b)}</dd>` : "";
+  document.getElementById("ayrinti").innerHTML = `
+    <h2>${kac(k.no)} · ${kac(k.ad)}</h2>
+    ${rozet(k.dogrulama)}
+    <dl>
+      ${satir("Marka", k.marka)}${satir("Model", k.model)}${satir("Adet", k.adet)}
+      ${satir("Elle yazılı no", k.elle_no)}${satir("Konum", k.konum)}
+      ${ust ? `<dt>Sahnede</dt><dd>${kac(ust.no)} · ${kac(ust.ad)} içinde/üstünde</dd>` : ""}
+      ${satir("Kılavuz", k.kilavuz)}${satir("Not", k.not)}
+    </dl>
+    ${fotolar ? `<div class="fotolar">${fotolar}</div>` : ""}`;
+}
+
+document.getElementById("lejant").innerHTML = Object.entries(DOG)
+  .map(([kod, [ad, renk]]) => `<span><i class="nokta" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${renk}"></i>${ad}</span>`).join("");
+
+function listele(suzgec = "") {
+  const q = suzgec.toLocaleLowerCase("tr");
+  const gruplar = {};
+  for (const k of V.kalemler) {
+    const metin = [k.no, k.ad, k.marka, k.model, k.konum, k.kategori, k.not].join(" ").toLocaleLowerCase("tr");
+    if (q && !metin.includes(q)) continue;
+    (gruplar[k.kategori] ||= []).push(k);
+  }
+  document.getElementById("liste").innerHTML = Object.entries(gruplar).map(([kat, ks]) =>
+    `<h3>${kac(kat)} (${ks.length})</h3>` + ks.map(k =>
+      `<div class="satir${k.no === seciliNo ? " secili" : ""}" data-no="${k.no}" role="button" tabindex="0">
+        <span class="no">${k.no}</span><span class="nokta" style="background:${(DOG[k.dogrulama] || [, "#888"])[1]}"></span>
+        <span>${kac(k.ad)}${k.model && k.dogrulama === "F" ? ` <span style="color:var(--soluk)">· ${kac(k.model)}</span>` : ""}</span>
+      </div>`).join("")).join("") || `<p style="padding:12px;color:var(--soluk)">Sonuç yok.</p>`;
+  document.querySelectorAll(".satir").forEach(s => {
+    s.addEventListener("click", () => sec(s.dataset.no));
+    s.addEventListener("keydown", e => { if (e.key === "Enter") sec(s.dataset.no); });
+  });
+}
+listele();
+document.getElementById("ara").addEventListener("input", e => listele(e.target.value));
+
+// ---------- Görünüm düğmeleri ----------
+const bP = document.getElementById("bPersp"), bU = document.getElementById("bUst"), bE = document.getElementById("bEtiket");
+function ustAyarla() {
+  const r = kap.getBoundingClientRect(), oran = r.width / r.height;
+  const yar = Math.max(L / 2 / oran, W / 2) * 1.15;
+  Object.assign(kUst, { left: -yar * oran, right: yar * oran, top: yar, bottom: -yar });
+  kUst.position.set(L / 2, 20, W / 2);
+  kUst.up.set(0, 0, -1);
+  kUst.lookAt(L / 2, 0, W / 2);
+  kUst.updateProjectionMatrix();
+}
+bP.onclick = () => { kamera = kPersp; kontrol.enabled = true; bP.setAttribute("aria-pressed", "true"); bU.setAttribute("aria-pressed", "false"); };
+bU.onclick = () => { kamera = kUst; kontrol.enabled = false; ustAyarla(); bU.setAttribute("aria-pressed", "true"); bP.setAttribute("aria-pressed", "false"); };
+bE.onclick = () => {
+  const acik = bE.getAttribute("aria-pressed") !== "true";
+  bE.setAttribute("aria-pressed", String(acik));
+  etiketR.domElement.style.display = acik ? "" : "none";
+};
+document.getElementById("bSifirla").onclick = () => { bP.onclick(); perspBaslangic(); };
+
+function boyut() {
+  const r = kap.getBoundingClientRect();
+  renderer.setSize(r.width, r.height);
+  etiketR.setSize(r.width, r.height);
+  kPersp.aspect = r.width / r.height; kPersp.updateProjectionMatrix();
+  ustAyarla();
+}
+new ResizeObserver(boyut).observe(kap);
+boyut();
+
+renderer.setAnimationLoop(() => {
+  if (kamera === kPersp) kontrol.update();
+  renderer.render(sahne, kamera);
+  etiketR.render(sahne, kamera);
+});
+</script>
+</body>
+</html>
