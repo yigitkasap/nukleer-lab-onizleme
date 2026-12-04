@@ -129,7 +129,7 @@ window.ENVANTER = {
    "dogrulama": "G",
    "foto": "f30, f24",
    "not": "Ön panelde 'CAEN tools for discovery — Nuclear Physics', ekran, FAIL/RESET, ON/OFF. Model etiketi arkada veya yanda olabilir; fotoğraflanmalı. Kesin model için kasa yüksekliği (8U/9U) ya da arka etiket gerekli.",
-   "kilavuz": "VME8100 kılavuzu + VME8100/8200 veri sayfaları (kilavuzlar/kaynak)",
+   "kilavuz": "Türkçe kısa kılavuz v1 hazır (kilavuzlar/tr/CAEN_V1725D_VME_Kullanim_Kilavuzu.pdf); kaynak: VME8100 kılavuzu + VME8100/8200 veri sayfaları (kilavuzlar/kaynak)",
    "sahne": {
     "grup": "raf",
     "tip": "kutu",
@@ -154,7 +154,7 @@ window.ENVANTER = {
    "dogrulama": "F",
    "foto": "f01, f30",
    "not": "Kart altında '8 CH 14 BIT 250 MS/s' benzeri yazı okunuyor. CLK IN/OUT, TRG OUT, TRG IN, S-IN; CH0–CH7 girişleri. CAEN kılavuzuna göre üretimden kalkmış (halefi V1725SD); VME8001/8002/8004/8004A kasalarında kullanılmamalı (aşırı ısınma). DPP lisansı kartta kontrol edilmeli.",
-   "kilavuz": "Veri sayfası + UM2792 Rev.2 (2016, eski sürüm)",
+   "kilavuz": "Türkçe kısa kılavuz v1 hazır (kilavuzlar/tr/CAEN_V1725D_VME_Kullanim_Kilavuzu.pdf); kaynak: Veri sayfası + UM2792 Rev.2 (2016, eski sürüm)",
    "sahne": null
   },
   {
