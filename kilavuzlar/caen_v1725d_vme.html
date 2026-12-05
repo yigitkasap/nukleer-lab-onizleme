@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CAEN V1725D dijitalleştirici ve VME kasası · Kısa kullanım kılavuzu</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  body { font-family: "Segoe UI", "DejaVu Sans", sans-serif; font-size: 10.3pt; line-height: 1.45; color: #1b1f24; margin: 0; }
+  .kapak { border-bottom: 2px solid #1f3a5f; padding-bottom: 10px; margin-bottom: 14px; }
+  .kapak h1 { font-size: 19pt; margin: 0 0 4px; color: #1f3a5f; }
+  .kapak .alt { color: #4b5563; font-size: 10pt; }
+  .kapak table { margin-top: 8px; font-size: 9.5pt; border-collapse: collapse; }
+  .kapak td { padding: 1px 12px 1px 0; vertical-align: top; }
+  .kapak td:first-child { color: #6b7280; }
+  h2 { font-size: 13pt; color: #1f3a5f; margin: 16px 0 6px; border-bottom: 1px solid #d6dae0; padding-bottom: 2px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; break-after: avoid; }
+  p, li { margin: 3px 0; }
+  ol, ul { padding-left: 20px; margin: 4px 0; }
+  .kaynak { color: #6b7280; font-size: 8.6pt; white-space: nowrap; }
+  .uyari { border: 1.5px solid #b23a32; background: #fbeceb; border-radius: 4px; padding: 7px 10px; margin: 8px 0; break-inside: avoid; }
+  .uyari b:first-child { color: #b23a32; }
+  .bilgi { border: 1px solid #c9d6e8; background: #f1f5fb; border-radius: 4px; padding: 7px 10px; margin: 8px 0; break-inside: avoid; }
+  .acik { border: 1px dashed #b88a00; background: #fff8e6; border-radius: 4px; padding: 7px 10px; margin: 8px 0; break-inside: avoid; }
+  table.d { border-collapse: collapse; width: 100%; font-size: 9.4pt; margin: 6px 0; break-inside: avoid; }
+  table.d th, table.d td { border: 1px solid #d6dae0; padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.d th { background: #eef1f5; }
+  .kaynakca { font-size: 8.8pt; color: #374151; }
+  .kaynakca li { margin: 2px 0; }
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<style media="screen">
+  body { max-width: 820px; margin: 0 auto; padding: 0 20px 60px; background: #fff; }
+  .ust-cubuk { position: sticky; top: 0; display: flex; gap: 10px; justify-content: space-between; align-items: center;
+    background: #fff; border-bottom: 1px solid #d6dae0; padding: 10px 0; margin-bottom: 18px; font-size: 14px; z-index: 1; }
+  .ust-cubuk a { color: #1f5fa8; text-decoration: none; }
+  .ust-cubuk a.pdf { background: #1f5fa8; color: #fff; padding: 6px 12px; border-radius: 6px; }
+</style>
+<style media="print"> .ust-cubuk { display: none; } </style>
+</head>
+<body>
+<div class="ust-cubuk"><a href="../">← 3B modele dön</a><a class="pdf" href="CAEN_V1725D_VME_Kullanim_Kilavuzu.pdf" download>PDF indir</a></div>
+
+<div class="kapak">
+  <h1>CAEN V1725D dijitalleştirici ve VME kasası</h1>
+  <div class="alt">Kısa kullanım kılavuzu · Nükleer Fizik Laboratuvarı</div>
+  <table>
+    <tr><td>Envanter no</td><td>E07 (VME kasası), E08 (V1725D)</td></tr>
+    <tr><td>Hazırlayan</td><td>Mehmet Yiğit Kasap</td></tr>
+    <tr><td>Tarih</td><td>4 Aralık 2026 · Sürüm 1 (taslak)</td></tr>
+    <tr><td>Dayanak</td><td>Üreticinin resmi belgeleri (kaynakça, son bölüm). Köşeli parantez içindeki kısaltma ve sayfa numarası her bilginin kaynağını gösterir.</td></tr>
+  </table>
+</div>
+
+<div class="bilgi"><b>Bu belge hakkında.</b> Belge, üreticinin İngilizce kılavuzlarından yapay zeka yardımıyla özetlendi ve kaynaklarla tek tek karşılaştırıldı. Resmi kılavuzun yerine geçmez. İlk kullanımda laboratuvar sorumlusuyla birlikte doğrulanmalıdır. Kılavuzlarda bulunamayan bilgiler sarı kutuda ayrıca belirtildi.</div>
+
+<h2>1. Sistem ne işe yarar</h2>
+<p>V1725D, dedektörden (sintilatör ve fotokatlandırıcı, silisyum dedektör, HPGe) gelen elektrik sinyallerini sayıya çeviren bir <b>dalga biçimi dijitalleştiricisidir</b>. Her kanaldaki sinyal saniyede 250 milyon kez, 14 bit çözünürlükle örneklenir. <span class="kaynak">[V1725-DS s. 2–4]</span></p>
+<p>Kartın içindeki programlanabilir mantık devresine (FPGA) yüklenen <b>DPP (sayısal darbe işleme)</b> yazılımı, darbenin enerjisini, zamanını ve şeklini ölçüm sırasında hesaplar. Böylece klasik NIM zincirindeki yükselteç ve çok kanallı analizörün işini tek kart yapar. <span class="kaynak">[V1725-DS s. 2–3; UM2792 s. 8]</span></p>
+<p>Kart, laboratuvardaki beyaz tekerlekli rafın üst katında duran CAEN VME kasasına takılıdır. Kasa kartı besler, soğutur ve izler. <span class="kaynak">[VME8100-MUT s. 7]</span></p>
+
+<table class="d">
+  <tr><th>Özellik</th><th>V1725D değeri</th><th>Kaynak</th></tr>
+  <tr><td>Kanal sayısı</td><td>8 (CH0–CH7)</td><td class="kaynak">V1725-DS s. 9</td></tr>
+  <tr><td>Çözünürlük ve örnekleme</td><td>14 bit, 250 MS/s, tüm kanallarda eşzamanlı</td><td class="kaynak">V1725-DS s. 4</td></tr>
+  <tr><td>Giriş aralığı</td><td>2 Vpp (varsayılan) ya da 0,5 Vpp; yazılımdan seçilir</td><td class="kaynak">V1725-DS s. 4</td></tr>
+  <tr><td>Giriş</td><td>Tek uçlu, DC bağlaşımlı, MCX, 50 Ω; bant genişliği 125 MHz</td><td class="kaynak">V1725-DS s. 4</td></tr>
+  <tr><td>Bellek</td><td>Kanal başına 5,12 milyon örnek (250 MS/s'de 20 ms)</td><td class="kaynak">V1725-DS s. 5</td></tr>
+  <tr><td>Zaman damgası</td><td>DPP-PHA/PSD'de 4 ns adım</td><td class="kaynak">V1725-DS s. 6</td></tr>
+  <tr><td>Çalışma ortamı</td><td>0–40 °C, %10–90 nem (yoğuşmasız), yalnızca iç mekân</td><td class="kaynak">V1725-DS s. 8</td></tr>
+  <tr><td>Üretim durumu</td><td>Üretimden kalktı; yerine geçen model V1725SD</td><td class="kaynak">V1725-DS s. 2, 9</td></tr>
+</table>
+
+<h2>2. Güvenlik ve cihaz koruması</h2>
+<div class="uyari"><b>Uygun olmayan kasa.</b> V1725 kartları <b>VME8001, VME8002, VME8004 ve VME8004A</b> kasalarında asla kullanılmaz. Bu kasalarda kart aşırı ısınıp zarar görebilir. <span class="kaynak">[V1725-DS s. 3]</span></div>
+<ul>
+  <li>Kart yalnızca fanı çalışan kasada kullanılır. Üretici, ADC sıcaklığının ölçüm sırasında izlenmesini önerir. <span class="kaynak">[UM2792 s. 7]</span></li>
+  <li>Kart 70 °C'nin üstünde ADC'leri kendiliğinden kapatır ve ölçüm durur. Sıcaklık 62 °C'nin altına inene kadar bu durum sürer. <span class="kaynak">[UM2792 s. 17]</span></li>
+  <li>Kartı kasadan çıkarmadan önce ön paneldeki bütün kablolar sökülür. <span class="kaynak">[UM2792 s. 7]</span></li>
+  <li>Kasanın şebeke girişi fiş takılı olduğu sürece enerjilidir. Ön paneldeki ON/OFF anahtarı yalnızca çıkış gerilimlerini keser. <span class="kaynak">[VME8100-MUT s. 20, 30]</span></li>
+  <li>Kasa şebekesi 92–264 V AC, 50–60 Hz'dir ve dışarıdan 16 A sigortayla korunur. <span class="kaynak">[VME8100-MUT s. 20–21]</span></li>
+  <li>Kasanın hava girişleri ve kartlar arasındaki boşluklar kapatılmaz. Fan sıcaklığı 50 °C'yi geçerse kasa alarm verir. <span class="kaynak">[VME8100-MUT s. 31]</span></li>
+</ul>
+
+<h2>3. Ön panel</h2>
+<h3>3.1 V1725D kartı</h3>
+<table class="d">
+  <tr><th>Öğe</th><th>İşlev</th><th>Kaynak</th></tr>
+  <tr><td>CH0–CH7</td><td>Analog sinyal girişleri (MCX, 50 Ω)</td><td class="kaynak">UM2792 s. 19</td></tr>
+  <tr><td>CLK IN / CLK OUT</td><td>Birden çok kartı aynı saatle çalıştırmak için saat girişi ve çıkışı</td><td class="kaynak">UM2792 s. 19</td></tr>
+  <tr><td>TRG IN / TRG OUT / S IN</td><td>Dış tetik girişi, tetik çıkışı ve başlatma girişi (LEMO; NIM ya da TTL). TRG OUT 50 Ω ile sonlandırılır.</td><td class="kaynak">UM2792 s. 20</td></tr>
+  <tr><td>Optik bağlantı</td><td>Bilgisayara fiber kablo (CONET) ile veri aktarımı, 80 MB/s'e kadar</td><td class="kaynak">UM2792 s. 20</td></tr>
+  <tr><td>Yeşil lambalar</td><td>DTACK (VME erişimi), PLL LOCK (saat kilitli), RUN (ölçüm sürüyor), TRG (tetik), DRDY (okunacak veri var)</td><td class="kaynak">UM2792 s. 19–21</td></tr>
+  <tr><td>Kırmızı BUSY lambası</td><td>En az bir kanalın bütün tamponları dolu; veri yeterince hızlı okunmuyor</td><td class="kaynak">UM2792 s. 21</td></tr>
+</table>
+<h3>3.2 VME kasası</h3>
+<p>Kasanın ön panelinde bir ekran, dört yönlü bir düğme, ON/OFF anahtarı, FAIL lambası ve USB, RS232, Ethernet ve CAN bus bağlantıları bulunur. Ekrandan +5 V, +12 V, +3,3 V ve −12 V çıkışları, fan durumu ve alarmlar izlenir. Değerin önündeki "!" işareti değerin normal aralıkta olmadığını gösterir. <span class="kaynak">[VME8100-MUT s. 26, 31–33]</span></p>
+<div class="acik"><b>Kasanın modeli doğrulanmadı.</b> Panel düzeni CAEN VME8100 (8U) ve VME8200 (9U) serilerine uyuyor. Bu belgede VME8100 kılavuzu kullanıldı; iki seri aynı fan ve kontrol ünitesini taşır. Kesin model kasanın arka ya da yan etiketinden okunmalıdır. <span class="kaynak">[VME8200-DS s. 2–4]</span></div>
+
+<h2>4. Açma sırası</h2>
+<ol>
+  <li>Kasanın güç modülünün yerine tam oturduğu ve vidalarının sıkılı olduğu kontrol edilir. <span class="kaynak">[VME8100-MUT s. 30]</span></li>
+  <li>V1725D kartının kasada doğru yuvaya tam oturduğu ve kilit vidalarının takılı olduğu kontrol edilir.</li>
+  <li>Dedektör sinyal kabloları kartın CH girişlerine, fiber kablo bilgisayara bağlanır.</li>
+  <li>Şebeke kablosu takılır. Ekranda CAEN logosu söndükten sonra <b>ON/OFF anahtarı birkaç saniye yukarıda tutulur</b>; çıkış gerilimleri açılır. <span class="kaynak">[VME8100-MUT s. 30]</span></li>
+  <li>Kasa ekranında gerilim değerlerinin önünde "!" olmadığı ve alarm bulunmadığı kontrol edilir. <span class="kaynak">[VME8100-MUT s. 31–33]</span></li>
+  <li>Kartın yeşil <b>PLL LOCK</b> lambasının yandığı görülür. Yanmıyorsa saat kilitlenmemiştir. <span class="kaynak">[UM2792 s. 21]</span></li>
+  <li>Bilgisayarda ölçüm yazılımı açılır: enerji, zaman ve darbe şekli ölçümü için <b>CoMPASS</b>, ham dalga biçimi kaydı için <b>WaveDump</b>. <span class="kaynak">[V1725-DS s. 3, 7, 8]</span></li>
+</ol>
+<div class="acik"><b>Kılavuzda yok:</b> Dedektörün yüksek geriliminin kasadan önce mi sonra mı açılacağı bu belgelerde yazmıyor. Yüksek gerilim ayrı bir cihazdan verilir (ör. ORTEC 659) ve o cihazın kılavuzuna göre açılır.</div>
+
+<h2>5. Kapatma sırası</h2>
+<ol>
+  <li>Yazılımda ölçüm durdurulur ve veriler kaydedilir.</li>
+  <li>Dedektörün yüksek gerilimi kendi cihazının kılavuzuna göre düşürülür.</li>
+  <li>Kasada <b>ON/OFF anahtarı birkaç saniye aşağıda tutulur</b>; çıkışlar kapanır. <span class="kaynak">[VME8100-MUT s. 30–31]</span></li>
+  <li>Kart çıkarılacaksa önce bütün ön panel kabloları sökülür. <span class="kaynak">[UM2792 s. 7]</span></li>
+</ol>
+<div class="acik"><b>Kılavuzda yok:</b> Kart takıp çıkarmanın kasa kapalıyken yapılması genel bir kuraldır; bu belgelerde ayrıca yazmıyor.</div>
+
+<h2>6. Ölçüm ayarları için başlangıç bilgisi</h2>
+<ul>
+  <li><b>Giriş aralığı:</b> Yazılımdan 2 Vpp ya da 0,5 Vpp seçilir. Taban çizgisi gürültüsü 0,5 Vpp'de 102 µV, 2 Vpp'de 312 µV'tur. <span class="kaynak">[V1725-DS s. 4]</span></li>
+  <li><b>DC ofset:</b> Her kanalda taban çizgisi yaklaşık ±1 V (2 Vpp'de) aralığında kaydırılabilir. <span class="kaynak">[V1725-DS s. 4; UM2792 s. 12]</span></li>
+  <li><b>DPP seçimi:</b> HPGe ve NaI enerji spektrumu için <b>DPP-PHA</b> (darbe yüksekliği analizi), nötron ve gama ayrımı için <b>DPP-PSD</b> (darbe şekli ayrımı) kullanılır. <span class="kaynak">[V1725-DS s. 7, 9]</span></li>
+  <li><b>Lisans:</b> DPP yazılımları ücretli lisanslıdır. Lisans yoksa DPP ölçümü her açılışta 30 dakika sonra durur. Karttaki lisans durumu kartın seri numarasıyla CAEN'e sorulmalıdır. <span class="kaynak">[V1725-DS s. 7]</span></li>
+</ul>
+
+<h2>7. Sık karşılaşılan sorunlar</h2>
+<table class="d">
+  <tr><th>Belirti</th><th>Olası neden ve yapılacak</th><th>Kaynak</th></tr>
+  <tr><td>Ölçüm kendiliğinden durdu</td><td>Kart 70 °C'yi geçmiş olabilir. Kasa fanı, hava filtresi ve kartlar arası boşluk kontrol edilir.</td><td class="kaynak">UM2792 s. 7, 17</td></tr>
+  <tr><td>Kırmızı BUSY yanıyor</td><td>En az bir kanalın bütün tamponları dolu; veri bilgisayara yeterince hızlı okunmuyor.</td><td class="kaynak">UM2792 s. 21</td></tr>
+  <tr><td>PLL LOCK yanmıyor</td><td>Kart saati iç ya da dış referansa kilitlenmemiş.</td><td class="kaynak">UM2792 s. 21</td></tr>
+  <tr><td>DPP ölçümü 30 dakikada duruyor</td><td>Kartta DPP lisansı yok; deneme kipinde çalışıyor.</td><td class="kaynak">V1725-DS s. 7</td></tr>
+  <tr><td>Kasa öttü, FAIL yanıp sönüyor</td><td>Gerilim, akım ya da sıcaklık alarmı. Neden ekranda görünür; ALARM menüsünden "Clear Alarm" ile temizlenir.</td><td class="kaynak">VME8100-MUT s. 29–32</td></tr>
+</table>
+
+<h2>Kaynakça</h2>
+<ol class="kaynakca">
+  <li><b>V1725-DS:</b> CAEN, <i>V1725/V1725S 16/8 Channel 14 bit 250 MS/s Digitizer</i>, veri sayfası. caen.it.</li>
+  <li><b>UM2792:</b> CAEN, <i>UM2792 V1725/V1730 User Manual</i>, Rev. 2, 10 Haziran 2016. (Eski sürüm; güncel sürüm caen.it'te üyelikle indirilir.)</li>
+  <li><b>VME8100-MUT:</b> CAEN, <i>VME8100 Technical Information Manual</i>, Rev. 11, 14 Eylül 2017.</li>
+  <li><b>VME8200-DS:</b> CAEN, <i>VME8200 Series</i>, veri sayfası. caen.it.</li>
+</ol>
+
+</body>
+</html>

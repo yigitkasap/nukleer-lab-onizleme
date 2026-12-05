@@ -19,6 +19,7 @@
   #ust {
     position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; pointer-events: none;
   }
+  #ust { z-index: 5; }
   #ust > * { pointer-events: auto; }
   .baslik { background: rgba(255,255,255,.92); border: 1px solid var(--cizgi); border-radius: 8px; padding: 8px 12px; font-weight: 600; }
   .baslik small { display: block; font-weight: 400; color: var(--soluk); font-size: 12px; }
@@ -42,8 +43,14 @@
   #ayrinti dt { color: var(--soluk); }
   #ayrinti dd { margin: 0; }
   .rozet { display: inline-block; font-size: 11.5px; font-weight: 600; color: #fff; border-radius: 4px; padding: 2px 7px; }
-  .fotolar { display: flex; gap: 6px; flex-wrap: wrap; }
-  .fotolar a img { width: 82px; height: 82px; object-fit: cover; border-radius: 6px; border: 1px solid var(--cizgi); }
+  #sahne.numarasiz .etiket { display: none !important; }
+  .kilavuz { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid #c9d6e8; background: #f1f5fb; border-radius: 8px; font-size: 13px; }
+  .kilavuz b { display: block; }
+  .kilavuz span { display: block; color: var(--soluk); margin: 2px 0 8px; }
+  .dugmeler { display: flex; gap: 8px; flex-wrap: wrap; }
+  a.dugme { display: inline-block; padding: 6px 11px; border-radius: 6px; background: var(--vurgu); color: #fff; text-decoration: none; font-size: 13px; }
+  a.dugme.ikincil { background: #fff; color: var(--vurgu); border: 1px solid #c9d6e8; }
+  .aciklama { font-size: 13px; color: var(--soluk); margin: 4px 0 8px; line-height: 1.45; }
   #liste { overflow: auto; flex: 1; padding: 0 6px 16px; }
   #liste h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soluk); margin: 14px 8px 4px; }
   .satir { display: flex; gap: 8px; align-items: baseline; padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
@@ -60,6 +67,7 @@
   }
 </style>
 <script src="veri.js"></script>
+<script src="modeller.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -71,13 +79,14 @@
 <div id="uygulama">
   <div id="sahne">
     <div id="ust">
-      <div class="baslik">Nükleer Fizik Laboratuvarı<small>3B yerleşim ve envanter · taslak, 4 Aralık 2026</small></div>
+      <div class="baslik">Nükleer Fizik Laboratuvarı<small>3B yerleşim ve envanter · taslak, 5 Aralık 2026</small></div>
       <button id="bPersp" aria-pressed="true">Perspektif</button>
       <button id="bUst" aria-pressed="false">Üstten plan</button>
-      <button id="bEtiket" aria-pressed="true">Numaralar</button>
+      <button id="bEtiket" aria-pressed="true" title="Kısayol: N">Numaralar: açık</button>
+      <button id="bKilavuz">Kılavuzlar</button>
       <button id="bSifirla">Görünümü sıfırla</button>
     </div>
-    <div id="uyari"><b>Temsili model.</b> Oda ölçüleri ve cihaz yerleri fotoğraflardan tahmin edildi; şerit metreyle ölçülünce düzeltilecek. Cihazlar basit kutu ve silindirlerle gösterildi. Bir cihaza ya da listedeki bir satıra tıklayınca ayrıntısı ve fotoğrafları açılır.</div>
+    <div id="uyari"><b>Temsili model.</b> Oda ölçüleri ve cihaz yerleri fotoğraflardan tahmin edildi; şerit metreyle ölçülünce düzeltilecek. Bir cihaza ya da listedeki bir satıra tıklayınca ayrıntısı açılır; Türkçe kılavuzu olan cihazlarda kılavuz bağlantısı çıkar.</div>
   </div>
   <aside>
     <input id="ara" type="search" placeholder="Ara: model, marka, konum…" aria-label="Envanterde ara">
@@ -174,29 +183,68 @@ const kenarCizgi = new THREE.LineSegments(
 kenarCizgi.position.set(L / 2, 0.005, W / 2);
 sahne.add(kenarCizgi);
 
-function duvarYuzu(renk, gen, yuk, x, y, z, donus, ek = {}) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(gen, yuk), mat(renk, ek));
-  m.position.set(x, y, z); m.rotation.y = donus; sahne.add(m); return m;
+// ---------- Ayrıntılı modeller (modeller.js) ----------
+const kur = window.MODEL_KUR(THREE, { gizli: window.GIZLI_KONUM || [] });
+const { P } = kur;
+const GIZLI = new Set(window.GIZLI_KONUM || []);
+const YON = { "+z": 0, "-z": Math.PI, "+x": Math.PI / 2, "-x": -Math.PI / 2 };
+const secilebilir = [];      // raycast hedefleri
+const kalemNesne = {};       // no -> [Object3D]
+function yerlestir(nesne, x, z, yon = "+z", y = 0) { nesne.position.set(x, y, z); nesne.rotation.y = YON[yon]; return nesne; }
+// Nesneyi sahneye ekler; her meshi en yakın alt kaleme (userData.altNo), yoksa verilen kaleme bağlar
+function kaydet(nesne, no) {
+  (function gez(o, aktif) {
+    if (o.userData.altNo) { aktif = o.userData.altNo; (kalemNesne[aktif] ||= []).push(o); }
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      if (aktif) { o.userData.no = aktif; secilebilir.push(o); }
+    }
+    o.children.forEach(c => gez(c, aktif));
+  })(nesne, no);
+  if (no) (kalemNesne[no] ||= []).push(nesne);
+  sahne.add(nesne);
+  nesne.updateMatrixWorld(true);
+  return nesne;
 }
-// Pencereler (x = L): sol küçük (tezgâh ucunun üstü), orta (klimanın altı), sağ (zırhın yanı)
-const camMat = { emissive: "#5e7f99", emissiveIntensity: 0.25 };
-duvarYuzu("#bcd6ea", 0.8, 1.35, L - 0.01, 1.7, 0.75, -Math.PI / 2, camMat);
-duvarYuzu("#bcd6ea", 1.5, 1.35, L - 0.01, 1.7, 2.2, -Math.PI / 2, camMat);
-duvarYuzu("#bcd6ea", 1.3, 1.35, L - 0.01, 1.7, 3.8, -Math.PI / 2, camMat);
+function grup(parcalar) { const g = new THREE.Group(); parcalar.forEach(p => g.add(p)); return g; }
+// Duvara asılı nesneler: kamera o duvarın dışındayken gizlenir (duvar düzlemleri dışarıdan şeffaf)
+const duvarNesneleri = [];
+function duvara(nesne, duvar) { nesne.userData.duvar = duvar; duvarNesneleri.push(nesne); return nesne; }
+function duvarGorunurlugu(k) {
+  const p = k.position, ic = { x0: p.x > 0, xL: p.x < L, z0: p.z > 0, zW: p.z < W };
+  for (const n of duvarNesneleri) n.visible = k.isOrthographicCamera || ic[n.userData.duvar];
+}
+const gorunur = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+
+// Pencereler (x = L): sol küçük (tezgâh ucunun üstü), orta (klimanın altı), sağ (zırhın yanı); altlarında petekler
+const PENCERE = [[0.75, 0.8], [2.2, 1.5], [3.8, 1.3]];
+for (const [z, w] of PENCERE) sahne.add(duvara(yerlestir(P.pencere(w, 1.35), L, z, "-x", 0.95), "xL"));
+kaydet(grup(PENCERE.map(([z, w]) => duvara(yerlestir(P.petek(w - 0.2), L - 0.1, z, "-x"), "xL"))), "Y03");
 // Giriş kapısı (x = 0) ve yan oda kapısı (z = W): sağ-giriş köşesinin iki yanında, aralarında ~0,5 m duvar (f23, f24)
-duvarYuzu("#e7dcb8", 0.95, 2.1, 0.01, 1.05, 4.85, Math.PI / 2);
-duvarYuzu("#ffffff", 0.9, 2.05, 0.75, 1.03, W - 0.01, Math.PI, { color: "#fbfbfa" });
+sahne.add(duvara(yerlestir(P.kapi(0.95, 2.1, { renk: "#efe3bd", kasa: "#e9dcb2", cam: true }), 0.02, 4.85, "+x"), "x0"));
+sahne.add(duvara(yerlestir(P.kapi(0.9, 2.05), 0.75, W - 0.02, "-z"), "zW"));
 // Giriş duvarındaki iki duvar çıkıntısı (f11, f23): Guardian'ın iki yanında
-for (const [z, gen] of [[4.05, 0.3], [1.55, 0.35]]) {
-  const kolon = new THREE.Mesh(new THREE.BoxGeometry(0.25, H, gen), mat("#f1f1ee"));
-  kolon.position.set(0.125, H / 2, z); kolon.receiveShadow = true; sahne.add(kolon);
-}
+for (const [z, gen] of [[4.05, 0.3], [1.55, 0.35]]) kaydet(duvara(yerlestir(P.duvarKolonu(gen, H), 0.125, z), "x0"), null);
 // Duvar süsleri (sağ duvar, pencereden girişe: afiş, portre, levha, iki mantar pano)
-duvarYuzu("#c9a76a", 1.7, 1.15, 6.0, 1.95, W - 0.012, Math.PI);  // Rho Ophiuchi afişi
-duvarYuzu("#d9d9d9", 0.55, 0.75, 4.6, 1.95, W - 0.012, Math.PI);  // Atatürk portresi
-duvarYuzu("#f2d200", 0.22, 0.3, 4.0, 1.8, W - 0.013, Math.PI);    // radyasyon levhası
-duvarYuzu("#b98c5a", 0.75, 0.55, 2.6, 1.75, W - 0.012, Math.PI); // mantar pano
-duvarYuzu("#b98c5a", 0.75, 0.55, 1.65, 1.75, W - 0.012, Math.PI); // mantar pano
+kaydet(grup([
+  duvara(yerlestir(P.cerceveliResim(1.7, 1.15, P.afisDoku()), 6.0, W - 0.008, "-z", 1.35), "zW"),
+  duvara(yerlestir(P.cerceveliResim(0.55, 0.75, P.portreDoku()), 4.6, W - 0.008, "-z", 1.55), "zW"),
+  duvara(yerlestir(P.mantarPano(0.75, 0.55), 2.6, W - 0.012, "-z", 1.45), "zW"),
+  duvara(yerlestir(P.mantarPano(0.75, 0.55), 1.65, W - 0.012, "-z", 1.45), "zW"),
+]), "M10");
+// Radyasyon uyarı levhaları: sağ duvar, giriş yanındaki çıkıntı, tezgâh üstündeki duvar
+kaydet(grup([
+  duvara(yerlestir(P.radyasyonLevhasi(), 4.0, W - 0.004, "-z", 1.55), "zW"),
+  duvara(yerlestir(P.radyasyonLevhasi(), 0.255, 4.05, "+x", 1.3), "x0"),
+  duvara(yerlestir(P.radyasyonLevhasi(0.2, 0.28), 4.9, 0.004, "+z", 1.75), "z0"),
+]), "K03");
+// Sandalyeler ve tabure (f06, f13, f16, f27)
+kaydet(grup([
+  yerlestir(P.ofisKoltugu(), 2.2, 4.45, "+z"),
+  yerlestir(P.kumasSandalye("#9a8a78"), 1.05, 5.15, "-z"),
+  yerlestir(P.kumasSandalye("#8c7b6a"), 6.4, 2.1, "+x"),
+  yerlestir(P.tabure(), 2.6, 1.05),
+]), "M09");
 
 // Oda ölçü yazıları
 function yazi(metin, x, y, z) {
@@ -211,99 +259,15 @@ yazi("Giriş kapısı", 0.05, 2.3, 4.85);
 yazi("Pencereler", L, 2.6, 2.2);
 yazi("Yan oda", 0.75, 2.3, W);
 
-// ---------- Cihaz şekilleri ----------
-const secilebilir = [];      // raycast hedefleri
-const kalemNesne = {};       // no -> Group
-function golge(o) { o.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; }
-
-function sekil(s) {
-  const g = new THREE.Group();
-  const y0 = s.y ?? 0;
-  if (s.tip === "kutu") {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d), mat(s.renk));
-    m.position.y = y0 + s.h / 2; g.add(m);
-  } else if (s.tip === "dewar" || s.tip === "silindir") {
-    const govde = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, s.h, 32), mat(s.renk, { roughness: 0.5 }));
-    govde.position.y = y0 + s.h / 2; g.add(govde);
-    if (s.tip === "dewar") {
-      const kubbe = new THREE.Mesh(new THREE.SphereGeometry(s.r, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(s.renk, { roughness: 0.5 }));
-      kubbe.scale.y = 0.35; kubbe.position.y = y0 + s.h; g.add(kubbe);
-      const boyun = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 16), mat("#b9b5a5"));
-      boyun.position.y = y0 + s.h + s.r * 0.35 + 0.04; g.add(boyun);
-      const serit = new THREE.Mesh(new THREE.CylinderGeometry(s.r + 0.004, s.r + 0.004, 0.07, 32, 1, true), mat("#5a4636"));
-      serit.position.y = y0 + s.h * 0.78; g.add(serit);
-    }
-  } else if (s.tip === "raf") {
-    const boru = mat("#f7f7f7");
-    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.03, s.h, 0.03), boru);
-      p.position.set(dx * (s.w / 2 - 0.015), s.h / 2, dz * (s.d / 2 - 0.015)); g.add(p);
-    }
-    for (const yy of [0.15, 0.62, 1.07, s.h]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.025, s.d), boru);
-      r.position.y = yy; g.add(r);
-    }
-  } else if (s.tip === "zirh") {
-    const bacak = mat("#d9dcd8");
-    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.08), bacak);
-      p.position.set(dx * (s.w / 2 - 0.1), 0.3, dz * (s.d / 2 - 0.1)); g.add(p);
-    }
-    const govde = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h - 0.7, s.d), mat(s.renk));
-    govde.position.y = 0.6 + (s.h - 0.7) / 2; g.add(govde);
-    const ray = new THREE.Mesh(new THREE.BoxGeometry(s.w + 0.15, 0.04, s.d * 0.9), mat("#a8acae", { metalness: 0.5, roughness: 0.4 }));
-    ray.position.y = s.h - 0.08; g.add(ray);
-    const kapak = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.55, 0.14, s.d * 0.8), mat("#d4d6d3"));
-    // Sürgülü kapak pencere (+x) tarafında, bakır kaplı açık ağız dewar (-x) tarafında (f24, f26)
-    kapak.position.set(s.w * 0.18, s.h + 0.02, 0); g.add(kapak);
-    const bakir = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.36, 0.02, s.d * 0.6), mat("#b06d3b", { metalness: 0.4, roughness: 0.5 }));
-    bakir.position.set(-s.w * 0.26, s.h - 0.05, 0); g.add(bakir);
-  } else if (s.tip === "kale") {
-    const tugla = mat(s.renk, { roughness: 0.55, metalness: 0.2 });
-    const tw = s.w / 3, td = s.d / 2;
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(tw - 0.006, s.h / 2 - 0.006, td - 0.006), tugla);
-      b.position.set(-s.w / 2 + tw * (i + 0.5), y0 + s.h / 4 + k * s.h / 2, -s.d / 2 + td * (j + 0.5)); g.add(b);
-    }
-    const nai = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.4, 20), mat("#6b5a46"));
-    nai.rotation.z = Math.PI / 2; nai.position.set(-s.w / 2 - 0.2, y0 + s.h / 2, -0.05); g.add(nai);
-  } else if (s.tip === "tezgah" || s.tip === "masa") {
-    const ust = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.04, s.d), mat(s.renk));
-    ust.position.y = s.h - 0.02; g.add(ust);
-    if (s.tip === "tezgah") {
-      const dolap = new THREE.Mesh(new THREE.BoxGeometry(s.w - 0.1, s.h - 0.25, s.d - 0.12), mat("#e3e4e6"));
-      dolap.position.set(0, (s.h - 0.25) / 2 + 0.15, -0.04); g.add(dolap);
-      if (s.evye_x != null) {
-        const ev = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.012, 0.38), mat("#9ea3a8", { metalness: 0.6, roughness: 0.3 }));
-        ev.position.set(s.evye_x - s.x, s.h + 0.001, 0); g.add(ev);
-      }
-      if (s.w > 3) {
-        const raf = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.025, 0.2), mat("#f0f0ee"));
-        raf.position.set(0, s.h + 0.45, -s.d / 2 + 0.1); g.add(raf);
-        const pano = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.55, 0.02), mat("#8f9aab"));
-        pano.position.set(0, s.h + 0.3, -s.d / 2 + 0.01); g.add(pano);
-      }
-    } else {
-      const bacak = mat("#7b7f84");
-      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.04, s.h - 0.04, 0.04), bacak);
-        p.position.set(dx * (s.w / 2 - 0.04), (s.h - 0.04) / 2, dz * (s.d / 2 - 0.04)); g.add(p);
-      }
-    }
-  }
-  return golge(g);
-}
-
+// ---------- Cihazlar ----------
 const etiketler = {};
 for (const k of V.kalemler) {
   if (!k.sahne) continue;
-  const s = k.sahne;
-  const g = sekil(s);
-  g.position.set(s.x, 0, s.z);
-  g.userData.no = k.no;
-  g.traverse(c => { if (c.isMesh) { c.userData.no = k.no; secilebilir.push(c); } });
-  sahne.add(g);
-  kalemNesne[k.no] = g;
+  const s = k.sahne, yon = s.yon || "+z", yanal = yon.endsWith("x");
+  const yapici = kur.B[k.no];
+  if (!yapici) { console.warn("Modeli yok:", k.no); continue; }
+  const g = yerlestir(yapici({ G: yanal ? s.d : s.w, D: yanal ? s.w : s.d, H: s.h, y: s.y || 0, s }), s.x, s.z, yon);
+  kaydet(g, k.no);
   const kutu = new THREE.Box3().setFromObject(g);
   const d = document.createElement("div");
   d.className = "etiket"; d.textContent = k.no;
@@ -318,28 +282,39 @@ for (const k of V.kalemler) {
 // ---------- Seçim ----------
 const vurguMat = new THREE.MeshStandardMaterial({ color: "#1f5fa8", emissive: "#1f5fa8", emissiveIntensity: 0.35, transparent: true, opacity: 0.25, depthWrite: false });
 let vurgu = null, seciliNo = null;
+function nesneKutusu(no) {
+  const ns = kalemNesne[no];
+  if (!ns) return null;
+  const b = new THREE.Box3();
+  ns.forEach(n => b.expandByObject(n));
+  return b;
+}
 function sec(no, kameraGit = true) {
   seciliNo = no;
-  const hedefNo = kalemNesne[no] ? no : ICINDE[no];
+  let hedefNo = kalemNesne[no] ? no : ICINDE[no];
+  if (GIZLI.has(no)) hedefNo = null;   // herkese açık sürümde konumu gösterilmeyen kalemler
   if (vurgu) { sahne.remove(vurgu); vurgu = null; }
   Object.values(etiketler).forEach(e => e.classList.remove("secili"));
-  if (hedefNo && kalemNesne[hedefNo]) {
-    const kutu = new THREE.Box3().setFromObject(kalemNesne[hedefNo]);
-    const boy = kutu.getSize(new THREE.Vector3()).addScalar(0.06);
+  const kutu = hedefNo ? nesneKutusu(hedefNo) : null;
+  if (kutu) {
+    const boy = kutu.getSize(new THREE.Vector3()).addScalar(0.04);
     vurgu = new THREE.Mesh(new THREE.BoxGeometry(boy.x, boy.y, boy.z), vurguMat);
     vurgu.position.copy(kutu.getCenter(new THREE.Vector3()));
     sahne.add(vurgu);
     etiketler[hedefNo]?.classList.add("secili");
     if (kameraGit && kamera === kPersp) {
       const c = kutu.getCenter(new THREE.Vector3());
-      const fark = kPersp.position.clone().sub(kontrol.target);
-      fark.setLength(Math.max(3.2, boy.length() * 2.6));
+      // kamerayı kalemin ön yüzü tarafına al (yerel +z ön yüz), hafif yukarıdan bak
+      const q = kalemNesne[hedefNo][0].getWorldQuaternion(new THREE.Quaternion());
+      const fark = new THREE.Vector3(0, 0, 1).applyQuaternion(q).setY(0).normalize();
+      fark.add(new THREE.Vector3(0.35, 0.55, 0.25).multiplyScalar(1)).normalize();
+      fark.setLength(Math.max(1.6, boy.length() * 2.4));
       kontrol.target.copy(c);
       kPersp.position.copy(c.clone().add(fark));
       kontrol.update();
     }
   }
-  ayrintiGoster(no, hedefNo !== no ? hedefNo : null);
+  ayrintiGoster(no, hedefNo && hedefNo !== no ? hedefNo : null);
   document.querySelectorAll(".satir").forEach(s => s.classList.toggle("secili", s.dataset.no === no));
   document.querySelector(`.satir[data-no="${no}"]`)?.scrollIntoView({ block: "nearest" });
 }
@@ -352,31 +327,45 @@ renderer.domElement.addEventListener("pointerup", e => {
   const r = renderer.domElement.getBoundingClientRect();
   fare.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(fare, kamera);
-  const vur = ray.intersectObjects(secilebilir, false)[0];
+  const vur = ray.intersectObjects(secilebilir, false).find(v => gorunur(v.object));
   if (vur) sec(vur.object.userData.no, false);
 });
 
 // ---------- Panel ----------
 const kac = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function rozet(kod) { const [ad, renk] = DOG[kod] || ["?", "#888"]; return `<span class="rozet" style="background:${renk}">${ad}</span>`; }
+function kilavuzKutusu(kd) {
+  const yol = window.KILAVUZ_YOLU || "../kilavuzlar/tr/";
+  return `<div class="kilavuz">
+      <b>Türkçe kısa kılavuz</b><span>${kac(kd.ad)}</span>
+      <div class="dugmeler"><a class="dugme" href="${yol}${kd.html}" target="_blank" rel="noopener">Kılavuzu aç</a>
+      <a class="dugme ikincil" href="${yol}${kd.pdf}" target="_blank" rel="noopener" download>PDF indir</a></div>
+    </div>`;
+}
 function ayrintiGoster(no, ustNo) {
   const k = V.kalemler.find(x => x.no === no);
   if (!k) return;
-  const yol = window.FOTO_YOLU || "../fotograflar/";
-  const fotolar = String(k.foto || "").split(/,\s*/).filter(Boolean)
-    .map(f => `<a href="${yol}${f}.jpg" target="_blank" rel="noopener"><img src="${yol}${f}.jpg" alt="${kac(f)}" loading="lazy"></a>`).join("");
   const ust = ustNo ? V.kalemler.find(x => x.no === ustNo) : null;
   const satir = (a, b) => b !== "" && b != null ? `<dt>${a}</dt><dd>${kac(b)}</dd>` : "";
   document.getElementById("ayrinti").innerHTML = `
     <h2>${kac(k.no)} · ${kac(k.ad)}</h2>
     ${rozet(k.dogrulama)}
+    ${k.kilavuz_dosya ? kilavuzKutusu(k.kilavuz_dosya) : ""}
     <dl>
       ${satir("Marka", k.marka)}${satir("Model", k.model)}${satir("Adet", k.adet)}
       ${satir("Elle yazılı no", k.elle_no)}${satir("Konum", k.konum)}
       ${ust ? `<dt>Sahnede</dt><dd>${kac(ust.no)} · ${kac(ust.ad)} içinde/üstünde</dd>` : ""}
-      ${satir("Kılavuz", k.kilavuz)}${satir("Not", k.not)}
-    </dl>
-    ${fotolar ? `<div class="fotolar">${fotolar}</div>` : ""}`;
+      ${satir(k.kilavuz_dosya ? "Dayanak" : "Kılavuz", k.kilavuz)}${satir("Not", k.not)}
+    </dl>`;
+}
+function kilavuzlariGoster() {
+  const gruplar = {};
+  for (const k of V.kalemler) if (k.kilavuz_dosya) (gruplar[k.kilavuz_dosya.html] ||= { kd: k.kilavuz_dosya, nolar: [] }).nolar.push(k.no);
+  const liste = Object.values(gruplar);
+  document.getElementById("ayrinti").innerHTML = `
+    <h2>Türkçe kılavuzlar</h2>
+    <p class="aciklama">Üreticinin resmi belgelerinden yapay zeka yardımıyla özetlendi; her bilginin yanında kaynak sayfası var. Resmi kılavuzun yerine geçmez.</p>
+    ${liste.map(({ kd, nolar }) => kilavuzKutusu(kd).replace("<b>Türkçe kısa kılavuz</b>", `<b>${nolar.map(kac).join(", ")}</b>`)).join("") || "<p>Henüz kılavuz yok.</p>"}`;
 }
 
 document.getElementById("lejant").innerHTML = Object.entries(DOG)
@@ -417,11 +406,16 @@ function ustAyarla() {
 }
 bP.onclick = () => { kamera = kPersp; kontrol.enabled = true; bP.setAttribute("aria-pressed", "true"); bU.setAttribute("aria-pressed", "false"); };
 bU.onclick = () => { kamera = kUst; kontrol.enabled = false; ustAyarla(); bU.setAttribute("aria-pressed", "true"); bP.setAttribute("aria-pressed", "false"); };
-bE.onclick = () => {
-  const acik = bE.getAttribute("aria-pressed") !== "true";
+function numaralar(acik) {
   bE.setAttribute("aria-pressed", String(acik));
-  etiketR.domElement.style.display = acik ? "" : "none";
-};
+  bE.textContent = `Numaralar: ${acik ? "açık" : "kapalı"}`;
+  kap.classList.toggle("numarasiz", !acik);
+}
+bE.onclick = () => numaralar(bE.getAttribute("aria-pressed") !== "true");
+addEventListener("keydown", e => {
+  if ((e.key === "n" || e.key === "N") && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) bE.onclick();
+});
+document.getElementById("bKilavuz").onclick = kilavuzlariGoster;
 document.getElementById("bSifirla").onclick = () => { bP.onclick(); perspBaslangic(); };
 
 function boyut() {
@@ -442,9 +436,13 @@ if (prm.get("kamera")) {
   kPersp.position.set(x, y, z); kontrol.target.set(hx, hy, hz); kontrol.update();
   if (prm.has("gfov")) { kPersp.fov = Number(prm.get("gfov")); kPersp.updateProjectionMatrix(); }
 }
+if (prm.get("sec")) sec(prm.get("sec").toUpperCase(), !prm.get("kamera"));
+if (prm.has("kilavuzlar")) kilavuzlariGoster();
+if (prm.has("numarasiz")) numaralar(false);
 
 renderer.setAnimationLoop(() => {
   if (kamera === kPersp) kontrol.update();
+  duvarGorunurlugu(kamera);
   renderer.render(sahne, kamera);
   etiketR.render(sahne, kamera);
 });

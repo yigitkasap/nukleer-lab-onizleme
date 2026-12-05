@@ -1,10 +1,11 @@
-window.FOTO_YOLU = 'fotograflar/';
+window.GIZLI_KONUM = ["K01", "K02"];
+window.KILAVUZ_YOLU = 'kilavuzlar/';
 window.ENVANTER = {
  "baslik": "Nükleer Fizik Laboratuvarı Envanteri (taslak)",
  "tarih": "2026-12-04",
- "kaynak": "4 Aralık 2026 tarihli 35 fotoğraf (fotograflar/f01–f35); hocanın yayınlarındaki cihaz bilgisi ayrıca işaretlendi",
+ "kaynak": "4 Aralık 2026 tarihli laboratuvar fotoğrafları; hocanın yayınlarındaki cihaz bilgisi ayrıca işaretlendi",
  "oda": {
-  "not": "Ölçüler fotoğraflardan TAHMİNDİR; şerit metreyle ölçülüp düzeltilecek. Boy, sağ duvardaki dizilimden çıkarıldı: yan oda kapısı giriş köşesinde (f23, f24), masa 24 kapının hemen yanında (f16), ardından raf, dewar, zırh ve zırhla pencere arasında ~1 m (f32).",
+  "not": "Ölçüler fotoğraflardan TAHMİNDİR; şerit metreyle ölçülüp düzeltilecek. Boy, sağ duvardaki dizilimden çıkarıldı: yan oda kapısı giriş köşesinde, masa 24 kapının hemen yanında, ardından raf, dewar, zırh ve zırhla pencere arasında ~1 m.",
   "uzunluk_m": 7.3,
   "genislik_m": 5.6,
   "yukseklik_m": 3.3,
@@ -27,7 +28,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Beyaz tekerlekli raf, alt kat (pencere tarafı, sağ duvar yanı)",
    "dogrulama": "F",
-   "foto": "f30, f33, f34",
    "not": "Arkasında 150 W yazılı güç kaynağı var; güç kaynağının modeli okunamadı. Ön panelde TEMP ve POWER lambaları, açma/kapama anahtarı, ±6/±12/±24 V test uçları.",
    "kilavuz": "Aranıyor",
    "sahne": {
@@ -35,11 +35,12 @@ window.ENVANTER = {
     "tip": "kutu",
     "x": 3.3,
     "z": 4.55,
-    "y": 0.75,
+    "y": 0.63,
     "w": 0.48,
     "d": 0.45,
     "h": 0.22,
-    "renk": "#c9c2b0"
+    "renk": "#c9c2b0",
+    "yon": "-z"
    }
   },
   {
@@ -52,7 +53,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "4001C bin içinde",
    "dogrulama": "F",
-   "foto": "f34",
    "not": "4 adet 9 pinli çıkış: +24 V pin 7, −24 V pin 6, +12 V pin 4, −12 V pin 5, toprak pin 1-2 (panelde yazılı).",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -67,7 +67,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "4001C bin içinde, en solda",
    "dogrulama": "F",
-   "foto": "f03, f05, f21",
    "not": "0–5 kV ayar düğmesi, ON/POS/NEG/OVERLOAD/SHUTDOWN lambaları, HV ON/OFF anahtarı ve RESET düğmesi. Yüksek gerilim: kılavuzu okunmadan kullanılmamalı.",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -82,7 +81,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "4001C bin içinde, 659'un sağında",
    "dogrulama": "F",
-   "foto": "f03, f05, f21",
    "not": "Kaba kazanç 4–128, ince kazanç, DIFF/INT anahtarı, PZ ADJ, WINDOW ve LOWER LEVEL ayarı; SCA ve AMP çıkışları.",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -97,7 +95,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "4001C bin içinde, ortada",
    "dogrulama": "F",
-   "foto": "f04, f20, f33",
    "not": "İki ADC girişi (ADC 1, ADC 2), her birinde INPUT ve GATE. Bilgisayardan MAESTRO ile kullanılır (yayınlarda MAESTRO32 geçiyor).",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -112,7 +109,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "4001C bin içinde, 927'nin sağında",
    "dogrulama": "F",
-   "foto": "f19, f33",
    "not": "Darbe yüksekliği ayarı, ×1/×2, ×1/×5, ×1/×10 (2 adet) zayıflatıcılar, OFF/ON, NEG/POS, OUTPUT.",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -127,19 +123,24 @@ window.ENVANTER = {
    "elle_no": "1 (?)",
    "konum": "Beyaz tekerlekli raf, üst kat",
    "dogrulama": "G",
-   "foto": "f30, f24",
    "not": "Ön panelde 'CAEN tools for discovery — Nuclear Physics', ekran, FAIL/RESET, ON/OFF. Model etiketi arkada veya yanda olabilir; fotoğraflanmalı. Kesin model için kasa yüksekliği (8U/9U) ya da arka etiket gerekli.",
-   "kilavuz": "Türkçe kısa kılavuz v1 hazır (kilavuzlar/tr/CAEN_V1725D_VME_Kullanim_Kilavuzu.pdf); kaynak: VME8100 kılavuzu + VME8100/8200 veri sayfaları (kilavuzlar/kaynak)",
+   "kilavuz": "CAEN VME8100 kullanım kılavuzu (Rev. 11) ve VME8100/8200 veri sayfaları",
    "sahne": {
     "grup": "raf",
     "tip": "kutu",
     "x": 3.3,
     "z": 4.55,
-    "y": 1.35,
+    "y": 1.08,
     "w": 0.48,
     "d": 0.5,
     "h": 0.55,
-    "renk": "#b23a32"
+    "renk": "#b23a32",
+    "yon": "-z"
+   },
+   "kilavuz_dosya": {
+    "ad": "CAEN V1725D dijitalleştirici ve VME kasası · Sürüm 1 (taslak, 4 Aralık 2026)",
+    "html": "caen_v1725d_vme.html",
+    "pdf": "CAEN_V1725D_VME_Kullanim_Kilavuzu.pdf"
    }
   },
   {
@@ -152,10 +153,14 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "CAEN VME kasası içinde",
    "dogrulama": "F",
-   "foto": "f01, f30",
    "not": "Kart altında '8 CH 14 BIT 250 MS/s' benzeri yazı okunuyor. CLK IN/OUT, TRG OUT, TRG IN, S-IN; CH0–CH7 girişleri. CAEN kılavuzuna göre üretimden kalkmış (halefi V1725SD); VME8001/8002/8004/8004A kasalarında kullanılmamalı (aşırı ısınma). DPP lisansı kartta kontrol edilmeli.",
-   "kilavuz": "Türkçe kısa kılavuz v1 hazır (kilavuzlar/tr/CAEN_V1725D_VME_Kullanim_Kilavuzu.pdf); kaynak: Veri sayfası + UM2792 Rev.2 (2016, eski sürüm)",
-   "sahne": null
+   "kilavuz": "CAEN V1725 veri sayfası ve UM2792 kullanım kılavuzu (Rev. 2, 2016)",
+   "sahne": null,
+   "kilavuz_dosya": {
+    "ad": "CAEN V1725D dijitalleştirici ve VME kasası · Sürüm 1 (taslak, 4 Aralık 2026)",
+    "html": "caen_v1725d_vme.html",
+    "pdf": "CAEN_V1725D_VME_Kullanim_Kilavuzu.pdf"
+   }
   },
   {
    "no": "E09",
@@ -165,9 +170,8 @@ window.ENVANTER = {
    "model": "",
    "adet": 1,
    "elle_no": "",
-   "konum": "Sağ duvar önü, masa 24 ile büyük dewar arası; duvardan ~0,7 m içeride, ön yüzü odaya bakar (f16, f24, f30)",
+   "konum": "Sağ duvar önü, masa 24 ile büyük dewar arası; duvardan ~0,7 m içeride, ön yüzü odaya bakar",
    "dogrulama": "G",
-   "foto": "f24, f30",
    "not": "Üstte VME kasası, altta NIM bin.",
    "kilavuz": "",
    "sahne": {
@@ -177,8 +181,9 @@ window.ENVANTER = {
     "z": 4.55,
     "w": 0.62,
     "d": 0.6,
-    "h": 1.75,
-    "renk": "#f2f2f2"
+    "h": 1.9,
+    "renk": "#f2f2f2",
+    "yon": "-z"
    }
   },
   {
@@ -191,7 +196,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Kurşun zırhın altından giriyor (pencere tarafı)",
    "dogrulama": "Y",
-   "foto": "f28",
    "not": "Dedektör kapağı zırhın içinde görünüyor. Model ve seri numarası dedektör/dewar etiketinden okunmalı.",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -204,9 +208,8 @@ window.ENVANTER = {
    "model": "Okunamadı",
    "adet": 1,
    "elle_no": "",
-   "konum": "Kurşun zırhın giriş tarafındaki ucu, sağ duvar dibi (f24, f33)",
+   "konum": "Kurşun zırhın giriş tarafındaki ucu, sağ duvar dibi",
    "dogrulama": "G",
-   "foto": "f24, f33",
    "not": "Üstünde elle yazılmış eksi işaretli bir gerilim değeri var ('−2?00 V' gibi; okunuşu doğrulanmalı). p-tipi GEM dedektörler genellikle pozitif gerilimle çalışır; bu dewar'daki dedektörün tipi ve gerilim kutbu dedektör etiketinden doğrulanmalı.",
    "kilavuz": "Aranıyor",
    "sahne": {
@@ -215,7 +218,8 @@ window.ENVANTER = {
     "z": 5.0,
     "r": 0.3,
     "h": 0.85,
-    "renk": "#d8d3bd"
+    "renk": "#d8d3bd",
+    "yon": "+z"
    }
   },
   {
@@ -226,9 +230,8 @@ window.ENVANTER = {
    "model": "Okunamadı",
    "adet": 1,
    "elle_no": "",
-   "konum": "Sağ duvar, pencere köşesi (Rho Ophiuchi afişinin altı); uzun kenarı sağ duvara paralel, pencere ucu duvardan ~1 m geride; sürgülü kapak pencere tarafında, açık ağız dewar tarafında (f24, f26, f32)",
+   "konum": "Sağ duvar, pencere köşesi (Rho Ophiuchi afişinin altı); uzun kenarı sağ duvara paralel, pencere ucu duvardan ~1 m geride; sürgülü kapak pencere tarafında, açık ağız dewar tarafında",
    "dogrulama": "G",
-   "foto": "f26, f28, f31, f32, f24",
    "not": "Üstte raylı sürgülü kapak; iç yüzey bakır levha. HPGe dedektör alttan giriyor. Yayınlarda '10 cm Pb + 2 mm Cu' zırh geçiyor (sahada ölçülmedi).",
    "kilavuz": "Üretici belgesi aranıyor",
    "sahne": {
@@ -238,7 +241,8 @@ window.ENVANTER = {
     "w": 2.0,
     "d": 0.9,
     "h": 1.25,
-    "renk": "#d9dcd8"
+    "renk": "#d9dcd8",
+    "yon": "+z"
    }
   },
   {
@@ -249,9 +253,8 @@ window.ENVANTER = {
    "model": "Okunamadı; yanında ORTEC CryoSecure var",
    "adet": 1,
    "elle_no": "5 (?)",
-   "konum": "Zırhın pencere ucunda yerde; kriyostat kurşun kale masasının altından zırha uzanıyor (f32)",
+   "konum": "Zırhın pencere ucunda yerde; kriyostat kurşun kale masasının altından zırha uzanıyor",
    "dogrulama": "T",
-   "foto": "f32, f25",
    "not": "Paslanmaz çelik yatay kriyostat, siyah örgülü hortum ve zemindeki kompresör kutusu görülüyor. Bunun bir HPGe ve mekanik soğutucu olduğu tahmindir; etiketleri fotoğraflanmalı.",
    "kilavuz": "Aranıyor",
    "sahne": {
@@ -262,7 +265,8 @@ window.ENVANTER = {
     "w": 0.45,
     "d": 0.4,
     "h": 0.45,
-    "renk": "#e6e1d3"
+    "renk": "#e6e1d3",
+    "yon": "+z"
    }
   },
   {
@@ -275,7 +279,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Kurşun kale masası",
    "dogrulama": "F",
-   "foto": "f25",
    "not": "Panelde MAINS, HOLDING, ...ING, BIAS ..., AC POWER lambaları görülüyor.",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -290,7 +293,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Kurşun kale masası, alüminyum profil tutucuda",
    "dogrulama": "F",
-   "foto": "f29, f35, f26",
    "not": "Kristal boyutu ve modeli etiketinden okunmalı.",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -303,9 +305,8 @@ window.ENVANTER = {
    "model": "",
    "adet": 1,
    "elle_no": "",
-   "konum": "Kurşun kale masasının üstü, zırhın önü (f26, f32)",
+   "konum": "Kurşun kale masasının üstü, zırhın önü",
    "dogrulama": "G",
-   "foto": "f26",
    "not": "Kulplu kurşun bloklarla kurulmuş kale; içine NaI dedektörü yanal olarak giriyor.",
    "kilavuz": "",
    "sahne": {
@@ -316,7 +317,8 @@ window.ENVANTER = {
     "w": 0.4,
     "d": 0.55,
     "h": 0.25,
-    "renk": "#6f7378"
+    "renk": "#6f7378",
+    "yon": "+z"
    }
   },
   {
@@ -329,7 +331,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Sol duvar, PC tezgâhı ile uzun tezgâh arası, yerde",
    "dogrulama": "T",
-   "foto": "f17, f14",
    "not": "Türü belirsiz (küçük dewar, taşıma kabı ya da eski bir dedektör muhafazası olabilir). Hocaya sorulmalı.",
    "kilavuz": "",
    "sahne": {
@@ -338,7 +339,8 @@ window.ENVANTER = {
     "z": 0.4,
     "r": 0.17,
     "h": 0.6,
-    "renk": "#d8d3bd"
+    "renk": "#d8d3bd",
+    "yon": "+z"
    }
   },
   {
@@ -349,9 +351,8 @@ window.ENVANTER = {
    "model": "TR2… (üzerinde 'TR2' ile başlayan yazı)",
    "adet": 1,
    "elle_no": "",
-   "konum": "Uzun tezgâhın altında, evyenin giriş tarafı (f14)",
+   "konum": "Uzun tezgâhın altında, evyenin giriş tarafı",
    "dogrulama": "G",
-   "foto": "f14, f07",
    "not": "Sıvı azot ile çalışırken koruyucu gözlük ve kriyojenik eldiven; kapalı alanda oksijen azalması riski.",
    "kilavuz": "Aranıyor",
    "sahne": {
@@ -360,7 +361,8 @@ window.ENVANTER = {
     "z": 0.45,
     "r": 0.2,
     "h": 0.65,
-    "renk": "#f4f4f2"
+    "renk": "#f4f4f2",
+    "yon": "+z"
    }
   },
   {
@@ -373,7 +375,6 @@ window.ENVANTER = {
    "elle_no": "19",
    "konum": "Giriş kapısı duvarı, tekerlekli araba üstünde",
    "dogrulama": "F",
-   "foto": "f08, f11, f12",
    "not": "Disket sürücülü eski model. Gövdede Akdeniz Üniversitesi demirbaş etiketi var, numarası okunamadı.",
    "kilavuz": "WinSpectral 1414 kılavuzu (1996, yazılım 1.3; üniversite sunucusundan)",
    "sahne": {
@@ -384,7 +385,8 @@ window.ENVANTER = {
     "w": 0.75,
     "d": 0.95,
     "h": 0.55,
-    "renk": "#e8e6df"
+    "renk": "#e8e6df",
+    "yon": "+x"
    }
   },
   {
@@ -397,18 +399,18 @@ window.ENVANTER = {
    "elle_no": "17",
    "konum": "Giriş kapısı duvarı, sol köşe",
    "dogrulama": "T",
-   "foto": "f09, f10, f11, f15",
    "not": "İşlevi bilinmiyor; üretim tarihi etiketi boş. Hocaya sorulmalı. Vommak arşiv kataloğuna göre aday: öğütücü, kırıcı, etüv ya da kül fırını (doğrulanmadı).",
    "kilavuz": "GEMO AR2 kısa kılavuz + Ladder Editor (Türkçe); makinenin kendi belgesi yok",
    "sahne": {
     "tip": "kutu",
-    "x": 0.5,
+    "x": 0.45,
     "z": 0.65,
     "y": 0,
     "w": 0.75,
     "d": 0.8,
     "h": 1.35,
-    "renk": "#e4e4e0"
+    "renk": "#e4e4e0",
+    "yon": "+x"
    }
   },
   {
@@ -421,7 +423,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Masa 24",
    "dogrulama": "G",
-   "foto": "f16",
    "not": "Model etiketi ön panelin sol üstünde; yakından fotoğraflanmalı.",
    "kilavuz": "Aranıyor",
    "sahne": null
@@ -436,7 +437,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Masa 24",
    "dogrulama": "G",
-   "foto": "f16",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -451,8 +451,7 @@ window.ENVANTER = {
    "elle_no": "14 (kitaplık)",
    "konum": "Ahşap kitaplık, 3. ve 4. raf",
    "dogrulama": "G",
-   "foto": "f15",
-   "not": "Her modülün ön panelinin ayrı fotoğrafı gerekiyor. Yan odada da raflarda modüller görülüyor (f16).",
+   "not": "Her modülün ön panelinin ayrı fotoğrafı gerekiyor. Yan odada da raflarda modüller görülüyor.",
    "kilavuz": "",
    "sahne": null
   },
@@ -466,7 +465,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Ahşap kitaplık, üst raf",
    "dogrulama": "G",
-   "foto": "f15",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -481,7 +479,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Ahşap kitaplık",
    "dogrulama": "G",
-   "foto": "f15",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -496,7 +493,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Sol duvar, kitaplığın yanındaki tezgâh",
    "dogrulama": "G",
-   "foto": "f13",
    "not": "Eski NIM/MCA yazılımları için tutuluyor olabilir; hangi cihaza bağlı olduğu sorulmalı.",
    "kilavuz": "",
    "sahne": null
@@ -511,7 +507,6 @@ window.ENVANTER = {
    "elle_no": "21",
    "konum": "Pencere önü, sol",
    "dogrulama": "G",
-   "foto": "f27, f26",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -526,7 +521,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Masa 24 ve altı",
    "dogrulama": "G",
-   "foto": "f16, f30",
    "not": "Rafın yanındaki kasa; büyük olasılıkla MCA ve dijitalleştiriciye bağlı.",
    "kilavuz": "",
    "sahne": null
@@ -541,7 +535,6 @@ window.ENVANTER = {
    "elle_no": "14",
    "konum": "Sol duvar, giriş köşesi (Vommak dolabının yanı)",
    "dogrulama": "G",
-   "foto": "f15, f07",
    "not": "Raflarda nükleer fizik kitapları ve yedek elektronik.",
    "kilavuz": "",
    "sahne": {
@@ -552,7 +545,8 @@ window.ENVANTER = {
     "w": 1.2,
     "d": 0.5,
     "h": 2.2,
-    "renk": "#b8864b"
+    "renk": "#b8864b",
+    "yon": "+z"
    }
   },
   {
@@ -565,7 +559,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Sol duvar, kitaplığın yanı",
    "dogrulama": "G",
-   "foto": "f13",
    "not": "",
    "kilavuz": "",
    "sahne": {
@@ -575,7 +568,8 @@ window.ENVANTER = {
     "w": 1.1,
     "d": 0.7,
     "h": 0.9,
-    "renk": "#f0f0ee"
+    "renk": "#f0f0ee",
+    "yon": "+z"
    }
   },
   {
@@ -588,7 +582,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Sol duvar boyunca, PC tezgâhından pencere duvarına kadar",
    "dogrulama": "G",
-   "foto": "f14, f06, f07",
    "not": "Tezgâh kenarında radyasyon uyarı etiketi; rafta numune kapları ve küçük malzemeler.",
    "kilavuz": "",
    "sahne": {
@@ -599,7 +592,8 @@ window.ENVANTER = {
     "d": 0.7,
     "h": 0.9,
     "renk": "#f0f0ee",
-    "evye_x": 6.2
+    "evye_x": 6.2,
+    "yon": "+z"
    }
   },
   {
@@ -610,9 +604,8 @@ window.ENVANTER = {
    "model": "",
    "adet": 1,
    "elle_no": "24",
-   "konum": "Sağ duvar, mantar panoların altı; yan oda kapısının hemen yanı (f16)",
+   "konum": "Sağ duvar, mantar panoların altı; yan oda kapısının hemen yanı",
    "dogrulama": "G",
-   "foto": "f16, f06",
    "not": "",
    "kilavuz": "",
    "sahne": {
@@ -622,7 +615,8 @@ window.ENVANTER = {
     "w": 1.4,
     "d": 0.8,
     "h": 0.75,
-    "renk": "#d9c9ad"
+    "renk": "#d9c9ad",
+    "yon": "-z"
    }
   },
   {
@@ -633,9 +627,8 @@ window.ENVANTER = {
    "model": "",
    "adet": 1,
    "elle_no": "",
-   "konum": "Pencere duvarı, orta pencerenin önü (f26, f27)",
+   "konum": "Pencere duvarı, orta pencerenin önü",
    "dogrulama": "G",
-   "foto": "f27, f26",
    "not": "",
    "kilavuz": "",
    "sahne": {
@@ -645,7 +638,8 @@ window.ENVANTER = {
     "w": 0.6,
     "d": 0.85,
     "h": 0.75,
-    "renk": "#8a4a2c"
+    "renk": "#8a4a2c",
+    "yon": "-x"
    }
   },
   {
@@ -656,9 +650,8 @@ window.ENVANTER = {
    "model": "",
    "adet": 1,
    "elle_no": "",
-   "konum": "Pencere duvarına paralel, PC 21 ile zırh arasında; ucu zırhın yan yüzüne dayalı (f26, f32)",
+   "konum": "Pencere duvarına paralel, PC 21 ile zırh arasında; ucu zırhın yan yüzüne dayalı",
    "dogrulama": "G",
-   "foto": "f26, f32",
    "not": "",
    "kilavuz": "",
    "sahne": {
@@ -668,7 +661,8 @@ window.ENVANTER = {
     "w": 0.6,
     "d": 1.2,
     "h": 0.72,
-    "renk": "#ecebe7"
+    "renk": "#ecebe7",
+    "yon": "+z"
    }
   },
   {
@@ -681,7 +675,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Giriş kapısı duvarı (Guardian altında)",
    "dogrulama": "G",
-   "foto": "f12, f11",
    "not": "",
    "kilavuz": "",
    "sahne": {
@@ -692,7 +685,8 @@ window.ENVANTER = {
     "w": 0.8,
     "d": 1.05,
     "h": 0.35,
-    "renk": "#9aa0a6"
+    "renk": "#9aa0a6",
+    "yon": "+x"
    }
   },
   {
@@ -705,7 +699,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Belirsiz (fotoğrafta kapı ve yangın ihbar düğmesi görünüyor)",
    "dogrulama": "G",
-   "foto": "f22",
    "not": "Konumu sorulmalı; 3B modele eklenmedi.",
    "kilavuz": "",
    "sahne": null
@@ -720,7 +713,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Çeşitli",
    "dogrulama": "G",
-   "foto": "f06, f13, f27",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -735,7 +727,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Sağ duvar",
    "dogrulama": "G",
-   "foto": "f16, f24",
    "not": "Atatürk portresi ve 'Colorful Clouds Near Rho Ophiuchi' afişi; panoda zırhlama-mesafe-zaman radyasyon korunma şeması.",
    "kilavuz": "",
    "sahne": null
@@ -750,7 +741,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Herkese açık sürümde gösterilmiyor",
    "dogrulama": "G",
-   "foto": "",
    "not": "Radyoaktif kaynaklarla ilgili ayrıntılar yalnızca laboratuvar içi kayıtlarda tutulur.",
    "kilavuz": "",
    "sahne": null
@@ -765,7 +755,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Herkese açık sürümde gösterilmiyor",
    "dogrulama": "Y",
-   "foto": "",
    "not": "Radyoaktif kaynaklarla ilgili ayrıntılar yalnızca laboratuvar içi kayıtlarda tutulur.",
    "kilavuz": "",
    "sahne": null
@@ -780,7 +769,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Sağ duvar, sol duvar, tezgâh kenarı, kitaplık dolabı, iç kapı yanı",
    "dogrulama": "G",
-   "foto": "f15, f16, f14",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -795,7 +783,6 @@ window.ENVANTER = {
    "elle_no": "20",
    "konum": "Giriş tarafı (kitaplık önü / Guardian yanı)",
    "dogrulama": "G",
-   "foto": "f07, f11",
    "not": "İki fotoğraftaki radyatörün aynı olup olmadığı belirsiz.",
    "kilavuz": "",
    "sahne": {
@@ -806,7 +793,8 @@ window.ENVANTER = {
     "w": 0.3,
     "d": 0.6,
     "h": 0.65,
-    "renk": "#efeadb"
+    "renk": "#efeadb",
+    "yon": "+x"
    }
   },
   {
@@ -819,7 +807,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Pencere duvarı, orta pencerenin üstü",
    "dogrulama": "G",
-   "foto": "f06, f07",
    "not": "",
    "kilavuz": "",
    "sahne": {
@@ -830,7 +817,8 @@ window.ENVANTER = {
     "w": 0.22,
     "d": 0.95,
     "h": 0.3,
-    "renk": "#f7f7f5"
+    "renk": "#f7f7f5",
+    "yon": "-x"
    }
   },
   {
@@ -843,7 +831,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Pencere altları",
    "dogrulama": "G",
-   "foto": "f14, f27, f26",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -858,7 +845,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Uzun tezgâhın üst rafı ve tezgâh üstü",
    "dogrulama": "G",
-   "foto": "f14",
    "not": "",
    "kilavuz": "",
    "sahne": null
@@ -873,7 +859,6 @@ window.ENVANTER = {
    "elle_no": "",
    "konum": "Ahşap kitaplık, üst iki raf",
    "dogrulama": "G",
-   "foto": "f15",
    "not": "Görülen başlıklar arasında 'Nuclear Spectroscopy and Reactions' ve bir parçacık hızlandırıcıları el kitabı var.",
    "kilavuz": "",
    "sahne": null
