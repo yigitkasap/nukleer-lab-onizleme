@@ -4,11 +4,11 @@ window.ENVANTER = {
  "tarih": "2026-12-04",
  "kaynak": "4 Aralık 2026 tarihli 35 fotoğraf (fotograflar/f01–f35); hocanın yayınlarındaki cihaz bilgisi ayrıca işaretlendi",
  "oda": {
-  "not": "Ölçüler fotoğraflardan TAHMİNDİR; şerit metreyle ölçülüp düzeltilecek. Boy, sol duvardaki dizilimden çıkarıldı: Vommak dolabı + kitaplık + PC tezgâhı + ~5 m uzun tezgâh.",
-  "uzunluk_m": 8.8,
+  "not": "Ölçüler fotoğraflardan TAHMİNDİR; şerit metreyle ölçülüp düzeltilecek. Boy, sağ duvardaki dizilimden çıkarıldı: yan oda kapısı giriş köşesinde (f23, f24), masa 24 kapının hemen yanında (f16), ardından raf, dewar, zırh ve zırhla pencere arasında ~1 m (f32).",
+  "uzunluk_m": 7.3,
   "genislik_m": 5.6,
   "yukseklik_m": 3.3,
-  "eksenler": "x: giriş kapısı duvarı (0) → pencere duvarı (8.8). z: tezgâhlı sol duvar (0) → panolu sağ duvar (5.6)."
+  "eksenler": "x: giriş kapısı duvarı (0) → pencere duvarı (7.3). z: tezgâhlı sol duvar (0) → panolu sağ duvar (5.6)."
  },
  "dogrulama_kodlari": {
   "F": "Fotoğrafta marka ve model okundu",
@@ -33,7 +33,7 @@ window.ENVANTER = {
    "sahne": {
     "grup": "raf",
     "tip": "kutu",
-    "x": 4.85,
+    "x": 3.3,
     "z": 4.55,
     "y": 0.75,
     "w": 0.48,
@@ -133,7 +133,7 @@ window.ENVANTER = {
    "sahne": {
     "grup": "raf",
     "tip": "kutu",
-    "x": 4.85,
+    "x": 3.3,
     "z": 4.55,
     "y": 1.35,
     "w": 0.48,
@@ -173,7 +173,7 @@ window.ENVANTER = {
    "sahne": {
     "grup": "raf",
     "tip": "raf",
-    "x": 4.85,
+    "x": 3.3,
     "z": 4.55,
     "w": 0.62,
     "d": 0.6,
@@ -211,7 +211,7 @@ window.ENVANTER = {
    "kilavuz": "Aranıyor",
    "sahne": {
     "tip": "dewar",
-    "x": 5.55,
+    "x": 4.0,
     "z": 5.0,
     "r": 0.3,
     "h": 0.85,
@@ -233,7 +233,7 @@ window.ENVANTER = {
    "kilavuz": "Üretici belgesi aranıyor",
    "sahne": {
     "tip": "zirh",
-    "x": 6.85,
+    "x": 5.35,
     "z": 4.95,
     "w": 2.0,
     "d": 0.9,
@@ -256,7 +256,7 @@ window.ENVANTER = {
    "kilavuz": "Aranıyor",
    "sahne": {
     "tip": "kutu",
-    "x": 8.1,
+    "x": 6.6,
     "z": 4.45,
     "y": 0,
     "w": 0.45,
@@ -310,7 +310,7 @@ window.ENVANTER = {
    "kilavuz": "",
    "sahne": {
     "tip": "kale",
-    "x": 7.45,
+    "x": 5.95,
     "z": 3.95,
     "y": 0.72,
     "w": 0.4,
@@ -356,7 +356,7 @@ window.ENVANTER = {
    "kilavuz": "Aranıyor",
    "sahne": {
     "tip": "silindir",
-    "x": 6.7,
+    "x": 5.75,
     "z": 0.45,
     "r": 0.2,
     "h": 0.65,
@@ -593,13 +593,13 @@ window.ENVANTER = {
    "kilavuz": "",
    "sahne": {
     "tip": "tezgah",
-    "x": 6.1,
+    "x": 5.325,
     "z": 0.35,
-    "w": 5.0,
+    "w": 3.55,
     "d": 0.7,
     "h": 0.9,
     "renk": "#f0f0ee",
-    "evye_x": 7.15
+    "evye_x": 6.2
    }
   },
   {
@@ -617,7 +617,7 @@ window.ENVANTER = {
    "kilavuz": "",
    "sahne": {
     "tip": "masa",
-    "x": 3.7,
+    "x": 2.15,
     "z": 5.2,
     "w": 1.4,
     "d": 0.8,
@@ -640,7 +640,7 @@ window.ENVANTER = {
    "kilavuz": "",
    "sahne": {
     "tip": "masa",
-    "x": 8.45,
+    "x": 6.95,
     "z": 2.1,
     "w": 0.6,
     "d": 0.85,
@@ -663,7 +663,7 @@ window.ENVANTER = {
    "kilavuz": "",
    "sahne": {
     "tip": "masa",
-    "x": 7.45,
+    "x": 5.95,
     "z": 3.85,
     "w": 0.6,
     "d": 1.2,
@@ -824,7 +824,7 @@ window.ENVANTER = {
    "kilavuz": "",
    "sahne": {
     "tip": "kutu",
-    "x": 8.69,
+    "x": 7.19,
     "z": 2.2,
     "y": 2.45,
     "w": 0.22,
