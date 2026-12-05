@@ -601,7 +601,7 @@ window.MODEL_KUR = function (THREE, ayar = {}) {
     sil(g, 0.05, 0.06, "#e7e7e4", 0, h - 0.09 + r * 0.48, 0);
     sil(g, 0.06, 0.03, "#d5d5d2", 0, h - 0.03 + r * 0.48, 0);
     ekle(g, new THREE.CylinderGeometry(r + 0.002, r + 0.002, 0.05, 40, 1, true), "#ffffff", 0, h * 0.3, 0,
-      { map: yaziDoku("TR2…      TR2…      TR2…", { bg: "#f4f4f2", fg: "#2550a8", font: "bold 34px Arial", gw: 1024, gh: 64 }) }).rotation.y = 0.8;
+      { map: yaziDoku("TR26      TR26      TR26", { bg: "#f4f4f2", fg: "#2550a8", font: "bold 34px Arial", gw: 1024, gh: 64 }) }).rotation.y = 0.8;
     return g;
   };
 
